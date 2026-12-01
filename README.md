@@ -33,9 +33,11 @@
 
 ## 截图
 
-主界面 | 筛选 | 下载历史
+主界面（汉化后） | 筛选面板（汉化后） | 模组菜单与悬停提示（汉化后）
 :-------------------------:|:-------------------------:|:-------------------------:
-![主界面](Screenshots/main.jpg) | ![筛选](Screenshots/filters.jpg)  |  ![下载历史](Screenshots/dlhistory.jpg)
+![主界面（汉化后）](Screenshots/zh-main.png) | ![筛选面板（汉化后）](Screenshots/zh-filters.png) | ![模组菜单与悬停提示（汉化后）](Screenshots/zh-menu.png)
+
+> 以上截图均为本汉化版实机画面（含修复后的标签布局与中文悬停解释）。
 
 ## 计划中的功能
 
