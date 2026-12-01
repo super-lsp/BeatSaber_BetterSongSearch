@@ -7,11 +7,11 @@
 
 ---
 
-各游戏版本的兼容情况写在 Release 标题里（如果最新版刚发布不久，可能还不支持最新游戏版本）。如果你需要旧版游戏对应的插件，下载匹配的旧 Release 即可 🤯
+本汉化基于上游 `0.8.1`（游戏 1.40.x）。如果你需要其他游戏版本的插件，可到[上游 Releases](https://github.com/kinsi55/BeatSaber_BetterSongSearch/releases)下载原版。
 
 ## 安装
 
-#### 最新下载见 [Releases](https://github.com/kinsi55/BeatSaber_BetterSongSearch/releases)，把文件拖进对应目录即可
+#### 汉化版下载见 [本仓库 Releases](https://github.com/super-lsp/BeatSaber_BetterSongSearch/releases)，把文件拖进对应目录即可
 
 ### 依赖
 
