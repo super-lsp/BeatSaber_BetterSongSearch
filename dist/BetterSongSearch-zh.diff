@@ -1,0 +1,975 @@
+--- a/Plugin.cs
++++ b/Plugin.cs
+@@ -26,6 +26,7 @@
+ 
+ 		[OnStart]
+ 		public void OnApplicationStart() {
++			Util.CjkFontFallback.Init();
+ 			BeatSaberMarkupLanguage.Util.MainMenuAwaiter.MainMenuInitializing += MainMenuInit;
+ 		}
+ 
+--- a/README.md
++++ b/README.md
+@@ -1,39 +1,48 @@
+-# Better Song Search
++# Better Song Search（更好搜歌）
+ 
+-Searching, downloading and playing songs, now with 100% less annoying!
++搜索、下载和播放歌曲，现在少 100% 的折磨！
++
++> 本仓库是 Better Song Search 的简体中文汉化版（汉化：super-lsp），基于上游 `0.8.1`（游戏 1.40.x / BSML 1.12.x）。
++> 插件 `id` 保持 `BetterSongSearch` 不变，游戏内显示名为「更好搜歌」；与原版直接替换安装即可。
+ 
+ ---
+ 
+-The Game version(s) specific releases are compatible with are mentioned in the Release title (Its obviously possible latest is not supported assuming its been released recently). If you need the plugin for an older version - Grab an older release that fits 🤯
++各游戏版本的兼容情况写在 Release 标题里（如果最新版刚发布不久，可能还不支持最新游戏版本）。如果你需要旧版游戏对应的插件，下载匹配的旧 Release 即可 🤯
+ 
+-## Install
++## 安装
+ 
+-#### You can always find the latest download in [The Releases](https://github.com/kinsi55/BeatSaber_BetterSongSearch/releases), simply drag the files into the respective folders
++#### 最新下载见 [Releases](https://github.com/kinsi55/BeatSaber_BetterSongSearch/releases)，把文件拖进对应目录即可
+ 
+-### Requirements
++### 依赖
+ 
+-- [SongDetailsCache](https://github.com/kinsi55/BeatSaber_SongDetails/releases/latest) (Available in ModAssistant)
+-- BeatSaberMarkupLanguage (Available in ModAssistant)
+-- SongCore (Available in ModAssistant)
++- [SongDetailsCache](https://github.com/kinsi55/BeatSaber_SongDetails/releases/latest)（ModAssistant 中可安装）
++- BeatSaberMarkupLanguage（ModAssistant 中可安装）
++- SongCore（ModAssistant 中可安装）
+ 
+-## Features
++## 功能
+ 
+-- Wide variety of [filtering / searching and sorting options](#Screenshots) & the ability to create / load filter presets
+-- Absolute banger of a UI that gives you as much information as possible at a single glance
+-- Preview of Songs that you havent downloaded yet 😮
+-- Uses a locally cached database (Via SongDetailsCache) so all inputs are reflected instantly-ish at the cost of being **unable to find songs which have been uploaded in the last couple of hours**
+-- **Accessible while in a Multiplayer lobby!**
+-- Button to pick random songs based off your filter settings if you're trying to discover new stuff
+-- Download queue / history which is kept until the game is closed
+-- Songs can directly be played from the search, no need to manually look for them after downloading
+-- If downloads fail for some reason they are retried
++- 丰富的[筛选 / 搜索 / 排序选项](#截图)，支持创建 / 加载筛选预设
++- 一眼就能看到尽可能多信息的超赞 UI
++- 还没下载的歌曲可以直接预览 😮
++- 使用本地缓存的数据库（通过 SongDetailsCache），所有输入几乎即时生效——代价是**最近几小时刚上传的歌曲搜不到**
++- **在多人游戏大厅里也能打开！**
++- 想发现新歌时，可以按当前筛选条件随机抽歌
++- 下载队列 / 下载历史，直到游戏关闭前都会保留
++- 可以直接从搜索结果开始游玩，不用下载后再手动去找
++- 如果下载失败，会自动重试
+ 
+-## Screenshots
++## 截图
+ 
+-Main Screen | Filters | Download History
++主界面 | 筛选 | 下载历史
+ :-------------------------:|:-------------------------:|:-------------------------:
+-![Main UI](Screenshots/main.jpg) | ![Main UI](Screenshots/filters.jpg)  |  ![Main UI](Screenshots/dlhistory.jpg)
++![主界面](Screenshots/main.jpg) | ![筛选](Screenshots/filters.jpg)  |  ![下载历史](Screenshots/dlhistory.jpg)
+ 
+-## Planned Features
++## 计划中的功能
+ 
+-- Possibly persisting the download history across game restarts? Not sure if really necessary
++- 下载历史或许会持久化到游戏重启之后？还不确定是否有必要
++
++## 汉化说明
++
++- 翻译范围为玩家可见 UI：11 个 BSML 视图（筛选、歌单、下载历史、设置、批量下载、播放列表创建、预设、类型筛选、上传详情等）、C# 动态文案、下拉选项与排序显示名，以及 `manifest.json` 的描述。
++- 游戏内字体：BSML 1.12.x 会移除游戏自带的中日韩 fallback 字体，本汉化内置了代码级中文 fallback（微软雅黑 / 宋体 / 微软正黑），因此单独安装本插件也能正常显示中文。
++- 上游以后更新（如 0.8.2+）需要重新合并文案；汉化验收脚本见工作区 `projects/BetterSongSearch/tools/verify_zh.py`。
+--- a/manifest.json
++++ b/manifest.json
+@@ -1,10 +1,10 @@
+ {
+     "id": "BetterSongSearch",
+-    "name": "BetterSongSearch",
++    "name": "更好搜歌",
+     "author": "Kinsi55",
+     "version": "0.8.1",
+-    "description": "Search and download songs with a lot of filtering and sorting options and without frustration!",
+-    "gameVersion": "1.38.0",
++    "description": "带大量筛选与排序选项、告别折磨地搜索和下载歌曲！",
++    "gameVersion": "1.40.0",
+     "dependsOn": {
+         "BSIPA": "^4.3.5",
+         "BeatSaberMarkupLanguage": "^1.12.0",
+--- a/Configuration/FilterPresets.cs
++++ b/Configuration/FilterPresets.cs
+@@ -159,36 +159,99 @@
+ 
+ 		[UIValue("difficulties")] public static readonly List<object> difficulties = Enum.GetNames(typeof(MapDifficulty)).Prepend("Any").ToList<object>();
+ 		[UIValue("characteristics")] public static readonly List<object> characteristics = Enum.GetNames(typeof(MapCharacteristic)).Prepend("Any").ToList<object>();
+-		[UIValue("downloadedFilterOptions")] public static readonly List<object> downloadedFilterOptions = new List<object> { "Show all", "Only downloaded", "Hide downloaded" };
+-		[UIValue("scoreFilterOptions")] public static readonly List<object> scoreFilterOptions = new List<object> { "Show all", "Hide passed", "Only passed" };
+-		[UIValue("rankedFilterOptions")] public static readonly List<object> rankedFilterOptions = new List<object> { "Show all", "ScoreSaber Ranked", "BeatLeader Ranked", "ScoreSaber Qualified", "BeatLeader Qualified" };
++		[UIValue("downloadedFilterOptions")] public static readonly List<object> downloadedFilterOptions = new List<object> { "显示全部", "仅已下载", "隐藏已下载" };
++		[UIValue("scoreFilterOptions")] public static readonly List<object> scoreFilterOptions = new List<object> { "显示全部", "隐藏已通过", "仅已通过" };
++		[UIValue("rankedFilterOptions")] public static readonly List<object> rankedFilterOptions = new List<object> { "显示全部", "ScoreSaber 排位", "BeatLeader 排位", "ScoreSaber 资格", "BeatLeader 资格" };
+ 
+ 		[UIValue("modOptions")] public static readonly List<object> modOptions = new List<object> { "Any", "Noodle Extensions", "Mapping Extensions", "Chroma", "Cinema" };
+ 		[UIValue("mapStyles")] public static readonly List<object> mapStyles = new List<object> { "Any", "accuracy", "balanced", "challenge", "dance", "fitness", "speed", "tech" };
+ 
+ 		#region uiformatters
+-		static string DateTimeToStr(int d) => FilterView.hideOlderThanOptions[d].ToString("MMM yyyy", CultureInfo.InvariantCulture);
+-		static string FormatSongLengthLimitFloat(float d) => d >= SONG_LENGTH_FILTER_MAX ? "Unlimited" : TimeSpan.FromMinutes(d).ToString("mm\\:ss");
+-		static string FormatMaxStarsFloat(float d) => d >= STAR_FILTER_MAX ? "Unlimited" : d.ToString("0.0");
++		static string DateTimeToStr(int d) => FilterView.hideOlderThanOptions[d].ToString("yyyy年M月", CultureInfo.InvariantCulture);
++		static string FormatSongLengthLimitFloat(float d) => d >= SONG_LENGTH_FILTER_MAX ? "不限" : TimeSpan.FromMinutes(d).ToString("mm\\:ss");
++		static string FormatMaxStarsFloat(float d) => d >= STAR_FILTER_MAX ? "不限" : d.ToString("0.0");
+ 		static string PercentFloat(float d) => d.ToString("0.0%");
+-		static string FormatMaxNjs(float d) => d >= NJS_FILTER_MAX ? "Unlimited" : d.ToString();
+-		static string FormatMaxNps(float d) => d >= NPS_FILTER_MAX ? "Unlimited" : d.ToString();
++		static string FormatMaxNjs(float d) => d >= NJS_FILTER_MAX ? "不限" : d.ToString();
++		static string FormatMaxNps(float d) => d >= NPS_FILTER_MAX ? "不限" : d.ToString();
+ 		static string FormatShortFloat(float d) => d.ToString("0.0");
+ 		string FormatUploaderShortInfo(string d) {
+ 			uploadersString = d;
+ 
+ 			if(d == "")
+-				return "Show all";
+-
+-			return $"{(uploadersBlacklist ? "Hiding" : "Show only")} <color=#CCC>{uploaders.Count}</color> uploader{(uploaders.Count == 1 ? "" : "s")}";
+-		}
++				return "显示全部";
++
++			return $"{(uploadersBlacklist ? "隐藏" : "仅显示")} <color=#CCC>{uploaders.Count}</color> 个上传者";
++		}
++		static readonly Dictionary<string, string> zhTagNames = new Dictionary<string, string> {
++			{ "Any", "任意" }, { "accuracy", "精准" }, { "balanced", "均衡" },
++			{ "challenge", "挑战" }, { "dance", "舞蹈" }, { "fitness", "健身" },
++			{ "speed", "速度" }, { "tech", "技术" },
++		};
++
+ 		internal static string FormatBeatSaverTag(string beatsaverTag) {
++			if(zhTagNames.TryGetValue(beatsaverTag, out var zhTag))
++				return zhTag;
++
+ 			if(SongDetailsCache.BeatSaverTagsMap.map.TryGetValue(beatsaverTag, out var mappedTag))
+ 				return mappedTag;
+ 
+ 			return beatsaverTag;
+ 		}
+ 		#endregion
++
++		/// <summary>把旧版（英文下拉选项）保存的预置值迁移为中文，避免过滤条件错乱。</summary>
++		internal void MigrateLegacyFilterValues() {
++			var legacy = new Dictionary<string, string> {
++				{ "Show all", "显示全部" },
++				{ "Only downloaded", "仅已下载" },
++				{ "Hide downloaded", "隐藏已下载" },
++				{ "Hide passed", "隐藏已通过" },
++				{ "Only passed", "仅已通过" },
++				{ "ScoreSaber Ranked", "ScoreSaber 排位" },
++				{ "BeatLeader Ranked", "BeatLeader 排位" },
++				{ "ScoreSaber Qualified", "ScoreSaber 资格" },
++				{ "BeatLeader Qualified", "BeatLeader 资格" },
++			};
++
++			if(legacy.TryGetValue(existingSongs, out var v1)) existingSongs = v1;
++			if(legacy.TryGetValue(existingScore, out var v2)) existingScore = v2;
++			if(legacy.TryGetValue(rankedState, out var v3)) rankedState = v3;
++		}
++
++		[UIAction("FormatCharacteristic")]
++		string FormatCharacteristic(object value) => value?.ToString() switch {
++			"Any" => "任意",
++			"Standard" => "标准",
++			"OneSaber" => "单剑",
++			"NoArrows" => "无方向",
++			"Lawless" => "无序",
++			"90Degree" => "90 度",
++			"360Degree" => "360 度",
++			"Lightshow" => "灯光秀",
++			"Custom" => "自定义",
++			_ => value?.ToString(),
++		};
++
++		[UIAction("FormatDifficulty")]
++		string FormatDifficulty(object value) => value?.ToString() switch {
++			"Any" => "任意",
++			"Easy" => "简单",
++			"Normal" => "普通",
++			"Hard" => "困难",
++			"Expert" => "专家",
++			"ExpertPlus" => "专家+",
++			_ => value?.ToString(),
++		};
++
++		[UIAction("FormatModOption")]
++		string FormatModOption(object value) => value?.ToString() switch {
++			"Any" => "任意",
++			"Noodle Extensions" => "Noodle 扩展",
++			"Mapping Extensions" => "Mapping 扩展",
++			"Chroma" => "Chroma 染色",
++			"Cinema" => "Cinema 运镜",
++			_ => value?.ToString(),
++		};
+ 
+ 		public FilterOptions Clone() => (FilterOptions)MemberwiseClone();
+ 
+@@ -209,7 +272,9 @@
+ 
+ 			foreach(var preset in Directory.GetFiles(ConfigUtil.PresetDir, "*.json")) {
+ 				try {
+-					presets.Add(Path.GetFileNameWithoutExtension(preset), JsonConvert.DeserializeObject<FilterOptions>(File.ReadAllText(preset), JsonHelpers.leanDeserializeSettings));
++					var loadedPreset = JsonConvert.DeserializeObject<FilterOptions>(File.ReadAllText(preset), JsonHelpers.leanDeserializeSettings);
++					loadedPreset?.MigrateLegacyFilterValues();
++					presets.Add(Path.GetFileNameWithoutExtension(preset), loadedPreset);
+ 				} catch(Exception ex) {
+ 					Plugin.Log.Warn($"Failed to load Filter preset {Path.GetFileName(preset)}");
+ 					Plugin.Log.Error(ex);
+--- a/UI/DownloadHistoryView.cs
++++ b/UI/DownloadHistoryView.cs
+@@ -110,17 +110,17 @@
+ 				firstEntry.status = DownloadHistoryEntry.DownloadStatus.Downloaded;
+ 				firstEntry.statusDetails = "";
+ 			} catch(FileNotFoundException) {
+-				errored("File not Found, Uploader probably deleted it");
++				errored("文件不存在，上传者可能已删除");
+ 			} catch(TaskCanceledException) {
+-				errored("Download was cancelled");
++				errored("下载已取消");
+ 			} catch(Exception ex) {
+ 				if(!(ex is TaskCanceledException)) {
+-					Plugin.Log.Warn("Download failed:");
++					Plugin.Log.Warn("下载失败：");
+ 					Plugin.Log.Warn(ex);
+ 				}
+ 
+ 				firstEntry.status = DownloadHistoryEntry.DownloadStatus.Failed;
+-				firstEntry.statusDetails = $"{(firstEntry.retries < 3 ? "(Will retry)" : "")}: Details in log, {ex.Message} ({ex.GetType().Name})";
++				firstEntry.statusDetails = $"{(firstEntry.retries < 3 ? "(将重试)" : "")}: 详情见日志，{ex.Message}（{ex.GetType().Name}）";
+ 			}
+ 			firstEntry.downloadProgress = 1f;
+ 
+--- a/UI/FilterView.cs
++++ b/UI/FilterView.cs
+@@ -141,10 +141,10 @@
+ 			currentFilter.mapGenreString = includedGenres == null ? "" : string.Join(",", includedGenres);
+ 			currentFilter.mapGenreExcludeString = excludedGenres == null ? "" : string.Join(",", excludedGenres);
+ 
+-			var genrefilter = "Any";
++			var genrefilter = "任意";
+ 
+ 			if(includedGenres?.Count > 0 || excludedGenres?.Count > 0)
+-				genrefilter = $"{includedGenres?.Count ?? 0} Incl., {excludedGenres?.Count ?? 0} Excl.";
++				genrefilter = $"包含 {includedGenres?.Count ?? 0} 个，排除 {excludedGenres?.Count ?? 0} 个";
+ 
+ 			currentFilter.genrePickButton.GetComponentInChildren<CurvedTextMeshPro>().text = genrefilter;
+ 
+@@ -153,7 +153,7 @@
+ 
+ 
+ 		#region filters
+-		static bool requiresScore => (currentFilter.existingScore == (string)FilterOptions.scoreFilterOptions[2]) || SongListController.selectedSortMode == "Worst local score";
++		static bool requiresScore => (currentFilter.existingScore == (string)FilterOptions.scoreFilterOptions[2]) || SongListController.selectedSortMode == "最差本地分数";
+ 
+ 		static readonly IReadOnlyDictionary<object, MapMods> funnyMapThing = Enumerable.Range(0, 4)
+ 			.ToDictionary(x => FilterOptions.modOptions[x + 1], x => (MapMods)(1 << x));
+@@ -294,12 +294,12 @@
+ 		[UIComponent("sponsorsText")] CurvedTextMeshPro sponsorsText = null;
+ 		void OpenSponsorsLink() => Process.Start("https://github.com/sponsors/kinsi55");
+ 		async void OpenSponsorsModal() {
+-			sponsorsText.text = "Loading...";
++			sponsorsText.text = "加载中...";
+ 			var desc = await Task.Run(() => {
+ 				try {
+ 					return (new WebClient()).DownloadString("http://kinsi.me/sponsors/bsout.php");
+ 				} catch { }
+-				return "Failed to load";
++				return "加载失败";
+ 			});
+ 
+ 			sponsorsText.text = desc;
+--- a/UI/Manager.cs
++++ b/UI/Manager.cs
+@@ -7,7 +7,7 @@
+ namespace BetterSongSearch.UI {
+ 	static class Manager {
+ 		public static void Init() {
+-			MenuButtons.Instance.RegisterButton(new MenuButton("Better Song Search", "Search songs, but better", ShowFlow, true));
++			MenuButtons.Instance.RegisterButton(new MenuButton("更好搜歌", "搜索歌曲，更好用", ShowFlow, true));
+ 		}
+ 
+ 		internal static FlowCoordinator _parentFlow { get; private set; }
+--- a/UI/SongListController.cs
++++ b/UI/SongListController.cs
+@@ -26,6 +26,18 @@
+ 		[UIParams] readonly BSMLParserParams parserParams = null;
+ 
+ 		public void ShowCloseConfirmation() => parserParams.EmitEvent("downloadCancelConfirm");
++		[UIAction("FormatSortMode")]
++		string FormatSortMode(object value) => value?.ToString() switch {
++			"Newest Upload" => "最新上传",
++			"Oldest Upload" => "最早上传",
++			"Ranked/Qualified time" => "排位/资格变更",
++			"Most Stars" => "星数最多",
++			"Least Stars" => "星数最少",
++			"Best rated" => "评分最高",
++			"Worst rated" => "评分最低",
++			_ => value?.ToString(),
++		};
++
+ 		[UIAction("ForcedUIClose")] void ForcedUIClose() => BSSFlowCoordinator.ConfirmCancelCallback(true);
+ 		[UIAction("ForcedUICloseCancel")] void ForcedUICloseCancel() => BSSFlowCoordinator.ConfirmCancelCallback(false);
+ 
+@@ -72,9 +84,9 @@
+ 				songList.ReloadData();
+ 
+ 				if(BSSFlowCoordinator.songsList.Length == filteredSongsList.Count) {
+-					songSearchPlaceholder.text = $"Search by Song, Key, Mapper..";
++					songSearchPlaceholder.text = $"按歌曲、Key、谱师搜索..";
+ 				} else {
+-					songSearchPlaceholder.text = $"Search {searchedSongsList.Count} songs";
++					songSearchPlaceholder.text = $"搜索 {searchedSongsList.Count} 首歌曲";
+ 				}
+ 
+ 				if(selectedSongView.selectedSong == null) {
+--- a/UI/CustomLists/SongList.cs
++++ b/UI/CustomLists/SongList.cs
+@@ -73,7 +73,7 @@
+ 					continue;
+ 
+ 				if(diffsLeft != 1 && i == diffs.Length - 1) {
+-					diffs[i].text = $"<color=#0AD>+{diffsLeft} More";
++					diffs[i].text = $"<color=#0AD>+{diffsLeft} 更多";
+ 				} else {
+ 					sortedDiffs.MoveNext();
+ 					diffs[i].text = sortedDiffs.Current.formattedDiffDisplay;
+--- a/UI/Views/DownloadHistory.bsml
++++ b/UI/Views/DownloadHistory.bsml
+@@ -1,6 +1,6 @@
+ <vertical anchor-pos-x="-18" child-control-height="false" xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ 	<horizontal bg='panel-top-gradient'>
+-		<text text='DOWNLOAD HISTORY' align='Center' italics='true'/>
++		<text text='下载历史' align='Center' italics='true'/>
+ 	</horizontal>
+ 	<horizontal preferred-height='72' pad-top='5' pad-bottom='2' preferred-width='80'>
+ 		<vertical preferred-width='70'>
+--- a/UI/Views/FilterView.bsml
++++ b/UI/Views/FilterView.bsml
+@@ -1,64 +1,64 @@
+ <vertical preferred-width="130" anchor-min-y="1" child-control-height="false" xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ 	<horizontal bg='panel-top-gradient' id='filterbarContainer' child-align='MiddleRight' child-control-width='false'>
+ 		<horizontal ignore-layout='true' pad-top='1'>
+-			<text text='FILTERS' align='Center' font-size='7' italics='true'/>
++			<text text='筛选' align='Center' font-size='6' italics='true'/>
+ 		</horizontal>
+ 		<horizontal horizontal-fit='PreferredSize' spacing='2' pad-right='1'>
+-			<button text='Clear' on-click='ClearFilters'/>
+-			<button text='Presets' on-click='ShowPresets'/>
++			<button text='清除' on-click='ClearFilters'/>
++			<button text='预设' on-click='ShowPresets'/>
+ 		</horizontal>
+ 	</horizontal>
+ 	<macro.as-host host='currentFilter'>
+ 		<horizontal horizontal-fit='PreferredSize' pad='4' spacing='2' preferred-height='79' child-control-height='false'>
+ 			<vertical spacing='2'>
+ 				<vertical child-control-height='false' bg='panel-top' pad='2' pad-bottom='1' pad-top='1' preferred-width='64'>
+-					<text text='&lt;color=#DDD>General' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
+-					<list-setting text='Downloaded' value="existingSongs" choices='downloadedFilterOptions' bind-value="true" apply-on-change="true" on-change="UpdateData"/>
+-					<list-setting text='Local score' value="existingScore" choices='scoreFilterOptions' bind-value="true" apply-on-change="true" on-change="UpdateData"/>
+-					<slider-setting text='Length' value="minimumSongLength" bind-value="true" apply-on-change="true" max='10' increment='0.25' formatter='FormatSongLengthLimitFloat' on-change="UpdateData"/>
++					<text text='&lt;color=#DDD>常规' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
++					<list-setting text='已下载' value="existingSongs" choices='downloadedFilterOptions' bind-value="true" apply-on-change="true" on-change="UpdateData"/>
++					<list-setting text='本地分数' value="existingScore" choices='scoreFilterOptions' bind-value="true" apply-on-change="true" on-change="UpdateData"/>
++					<slider-setting text='时长' value="minimumSongLength" bind-value="true" apply-on-change="true" max='10' increment='0.25' formatter='FormatSongLengthLimitFloat' on-change="UpdateData"/>
+ 					<slider-setting text='MERGE_TO_PREV' value="maximumSongLength" bind-value="true" apply-on-change="true" max='~SONG_LENGTH_FILTER_MAX' increment='0.25' formatter='FormatSongLengthLimitFloat' on-change="UpdateData"/>
+ 				</vertical>
+ 				<vertical child-control-height='false' bg='panel-top' pad='2' pad-bottom='1' pad-top='1' preferred-width='64'>
+-					<text text='&lt;color=#DDD>Mapping' align='Center' underlined='true' bold='true'  font-size='3.5' color='#69B' size-delta-y='5'/>
+-					<slider-setting text='NJS' value="minimumNjs" bind-value="true" apply-on-change="true" max='~NJS_FILTER_MAX' increment='0.5' formatter='FormatShortFloat' on-change="UpdateData"/>
++					<text text='&lt;color=#DDD>谱面参数' align='Center' underlined='true' bold='true'  font-size='3.5' color='#69B' size-delta-y='5'/>
++					<slider-setting text='下落' value="minimumNjs" bind-value="true" apply-on-change="true" max='~NJS_FILTER_MAX' increment='0.5' formatter='FormatShortFloat' on-change="UpdateData" hover-hint='NJS（Notes Jump Speed）= 音符的跳跃/下落速度，数值越大下落越快'/>
+ 					<slider-setting text='MERGE_TO_PREV' value="maximumNjs" bind-value="true" apply-on-change="true" max='~NJS_FILTER_MAX' increment='0.5' formatter='FormatMaxNjs' on-change="UpdateData"/>
+-					<slider-setting text='Notes/s' value="minimumNps" bind-value="true" apply-on-change="true" max='15' increment='0.5' formatter='FormatShortFloat' on-change="UpdateData"/>
++					<slider-setting text='密度' value="minimumNps" bind-value="true" apply-on-change="true" max='15' increment='0.5' formatter='FormatShortFloat' on-change="UpdateData" hover-hint='NPS（Notes Per Second）= 每秒音符数，数值越大谱面越密集'/>
+ 					<slider-setting text='MERGE_TO_PREV' value="maximumNps" bind-value="true" apply-on-change="true" max='~NPS_FILTER_MAX' increment='0.5' formatter='FormatMaxNps' on-change="UpdateData"/>
+ 				</vertical>
+ 				<vertical child-control-height='false' bg='panel-top' pad='2' pad-bottom='1' pad-top='1' preferred-width='64'>
+-					<text text='&lt;color=#DDD>Ranked' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
+-					<dropdown-list-setting text='Ranked Status' value="rankedState" choices='rankedFilterOptions' bind-value="true" apply-on-change="true" on-change="UpdateData"/>
+-					<slider-setting text='Stars' value="minimumStars" bind-value="true" apply-on-change="true" max='13' increment='0.2' formatter='FormatShortFloat' on-change="UpdateData"/>
++					<text text='&lt;color=#DDD>排位' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
++					<dropdown-list-setting text='排位状态' value="rankedState" choices='rankedFilterOptions' bind-value="true" apply-on-change="true" on-change="UpdateData"/>
++					<slider-setting text='星数' value="minimumStars" bind-value="true" apply-on-change="true" max='13' increment='0.2' formatter='FormatShortFloat' on-change="UpdateData"/>
+ 					<slider-setting text='MERGE_TO_PREV' value="maximumStars" bind-value="true" apply-on-change="true" max='~STAR_FILTER_MAX' increment='0.2' formatter='FormatMaxStarsFloat' on-change="UpdateData"/>
+ 				</vertical>
+ 			</vertical>
+ 			<vertical spacing='2'>
+-				<vertical child-control-height='false' bg='panel-top' pad-top='1' preferred-width='64' pad-bottom='29' vertical-fit='PreferredSize'>
++				<vertical child-control-height='false' bg='panel-top' pad-top='1' preferred-width='84' pad-bottom='29' vertical-fit='PreferredSize'>
+ 					<text text='&lt;color=#DDD>BeatSaver' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
+ 					<scroll-view ignore-layout='true' size-delta-x='2' size-delta-y='-2' anchor-min-y='-0.2' anchor-max-y='0.8'>
+-						<vertical child-control-height='false' preferred-width='56' vertical-fit='PreferredSize' pad-left='2' pad-right='-2'>
+-							<slider-setting text='Min upload date' id='hideOlderThanSlider' value="_hideOlderThan" bind-value="true" apply-on-change="true" min="0" max='2' integer-only='true' formatter='DateTimeToStr' on-change="UpdateData"/>
+-							<slider-setting text='Minimum Rating' value="minimumRating" bind-value="true" apply-on-change="true" max='0.9' increment='0.05' formatter='PercentFloat' on-change="UpdateData"/>
+-							<slider-setting text='Minimum Votes' value="minimumVotes" bind-value="true" apply-on-change="true" max='100' integer-only='true' on-change="UpdateData"/>
+-							<string-setting text='Uploader(s)' value='uploadersString' bind-value='true' apply-on-change='true' formatter='FormatUploaderShortInfo' on-change="UpdateData" hover-hint='You can enter multiple Uploader names, seperated by spaces. If you have an Exclamation mark at the beginning of your input it becomes a blacklist for the given uploaders'/>
+-							<dropdown-list-setting text='Map Style' value="mapStyleString" apply-on-change="true" bind-value="true" choices='mapStyles' formatter='FormatBeatSaverTag' on-change="UpdateData"/>
++						<vertical child-control-height='false' preferred-width='76' vertical-fit='PreferredSize' pad-left='2' pad-right='-2'>
++							<slider-setting preferred-width='72' text='上传日期' id='hideOlderThanSlider' value="_hideOlderThan" bind-value="true" apply-on-change="true" min="0" max='2' integer-only='true' formatter='DateTimeToStr' on-change="UpdateData"/>
++							<slider-setting preferred-width='72' text='最低评分' value="minimumRating" bind-value="true" apply-on-change="true" max='0.9' increment='0.05' formatter='PercentFloat' on-change="UpdateData"/>
++							<slider-setting preferred-width='72' text='最少票数' value="minimumVotes" bind-value="true" apply-on-change="true" max='100' integer-only='true' on-change="UpdateData"/>
++							<string-setting preferred-width='72' text='上传者' value='uploadersString' bind-value='true' apply-on-change='true' formatter='FormatUploaderShortInfo' on-change="UpdateData" hover-hint='可输入多个上传者名字，用空格分隔；以感叹号开头则变成这些上传者的黑名单'/>
++							<dropdown-list-setting preferred-width='72' text='谱面风格' value="mapStyleString" apply-on-change="true" bind-value="true" choices='mapStyles' formatter='FormatBeatSaverTag' on-change="UpdateData"/>
+ 							<horizontal child-alignment="MiddleRight" pad-right="-3">
+-								<text text="Song Genre" align="MidlineLeft" italics="true"/>
+-								<button id='genrePickButton' text="Any" preferred-width="29" on-click="ShowGenrePicker" all-uppercase="false"/>
++								<text text="歌曲类型" align="MidlineLeft" italics="true"/>
++								<button id='genrePickButton' text="任意" preferred-width="29" on-click="ShowGenrePicker" all-uppercase="false"/>
+ 							</horizontal>
+-							<checkbox-setting apply-on-change="true" value="onlyCuratedMaps" text="Curated Maps" on-change="UpdateData"/>
+-							<checkbox-setting apply-on-change="true" value="onlyVerifiedMappers" text="Verified Mappers" on-change="UpdateData"/>
++							<checkbox-setting apply-on-change="true" value="onlyCuratedMaps" text="精选谱面" on-change="UpdateData"/>
++							<checkbox-setting apply-on-change="true" value="onlyVerifiedMappers" text="认证谱师" on-change="UpdateData"/>
+ 						</vertical>
+ 					</scroll-view>
+ 				</vertical>
+ 				<vertical child-control-height='false' bg='panel-top' pad='2' pad-bottom='1' pad-top='1' preferred-width='64'>
+-					<text text='&lt;color=#DDD>Characteristic / Difficulty' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
+-					<dropdown-list-setting text='Characteristic' value="characteristic" apply-on-change="true" bind-value="true" choices='characteristics' on-change="UpdateData"/>
+-					<dropdown-list-setting text='Difficulty' value="difficulty" apply-on-change="true" bind-value="true" choices='difficulties' on-change="UpdateData"/>
++					<text text='&lt;color=#DDD>模式 / 难度' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
++					<dropdown-list-setting text='模式' value="characteristic" apply-on-change="true" bind-value="true" choices='characteristics' formatter='FormatCharacteristic' on-change="UpdateData"/>
++					<dropdown-list-setting text='难度' value="difficulty" apply-on-change="true" bind-value="true" choices='difficulties' formatter='FormatDifficulty' on-change="UpdateData"/>
+ 				</vertical>
+ 				<vertical child-control-height='false' bg='panel-top' pad='2' pad-bottom='1' pad-top='1' preferred-width='64'>
+-					<text text='&lt;color=#DDD>Mods' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
+-					<dropdown-list-setting id='modsRequirementDropdown' text='Requirement' value="mods" apply-on-change="true" bind-value="true" choices='modOptions' on-change="UpdateData"/>
++					<text text='&lt;color=#DDD>Mod' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
++					<dropdown-list-setting id='modsRequirementDropdown' text='需求' value="mods" apply-on-change="true" bind-value="true" choices='modOptions' formatter='FormatModOption' on-change="UpdateData" hover-hint='按谱面所需 Mod 筛选：Noodle/Mapping 是谱面扩展，Chroma 是灯光染色，Cinema 是电影运镜'/>
+ 				</vertical>
+ 			</vertical>
+ 		</horizontal>
+@@ -67,26 +67,26 @@
+ 	<horizontal>
+ 		<horizontal preferred-width="65" child-expand-width="false" spacing='2' child-align='MiddleCenter'>
+ 			<text text="~version" font-size="3" font-color="#CC6E3B" align="Center"/>
+-			<clickable-text text='♥ Donate' font-size="4" align="Center" click-event="OpenSponsorModal" on-click="OpenSponsorsModal"/>
++			<clickable-text text='♥ 赞助' font-size="4" align="Center" click-event="OpenSponsorModal" on-click="OpenSponsorsModal"/>
+ 		</horizontal>
+ 		<horizontal preferred-width="65">
+-			<text id="datasetInfoLabel" font-size="3" font-color="#CCC" text="Loading dataset..." align="Center"/>
++			<text id="datasetInfoLabel" font-size="3" font-color="#CCC" text="正在加载数据集..." align="Center"/>
+ 		</horizontal>
+ 	</horizontal>
+ 
+ 	<modal hide-event='CloseSponsorModal' show-event='OpenSponsorModal' size-delta-x='80' size-delta-y='88'>
+ 		<vertical horizontal-fit='Unconstrained' pad='2' pad-top='9'>
+ 			<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
+-				<text text='BetterSongSearch - Sponsors' align='Center'/>
++				<text text='BetterSongSearch - 赞助者' align='Center'/>
+ 			</horizontal>
+-			<text text='Are you enjoying my stuff and want to support me?' align='Center'/>
++			<text text='喜欢我的作品，想支持我吗？' align='Center'/>
+ 			<horizontal>
+-				<primary-button text='Open Website on Desktop' on-click='OpenSponsorsLink'/>
+-				<button text='Close' click-event='CloseSponsorModal'/>
++				<primary-button text='在桌面打开网站' on-click='OpenSponsorsLink'/>
++				<button text='关闭' click-event='CloseSponsorModal'/>
+ 			</horizontal>
+-			<text text='Current sponsors' align='Center' underlined='true'/>
++			<text text='当前赞助者' align='Center' underlined='true'/>
+ 			<vertical horizontal-fit='Unconstrained' vertical-fit='Unconstrained' preferred-height='50'>
+-				<text-page id='sponsorsText' text='Loading...'/>
++				<text-page id='sponsorsText' text='加载中...'/>
+ 			</vertical>
+ 		</vertical>
+ 	</modal>
+--- a/UI/Views/SongList.bsml
++++ b/UI/Views/SongList.bsml
+@@ -1,12 +1,12 @@
+ <vertical preferred-width='120' anchor-pos-x="2" xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ 	<horizontal id='filterContainer' preferred-height='10' child-control-width='false' child-expand-width='false' pad-left='1'>
+-		<button on-click='SelectRandom' text='Random' preferred-height='8'/>
+-		<button event-click='ShowMoreModal' text='More🔽' preferred-height='8'/>
++		<button on-click='SelectRandom' text='随机' preferred-height='8'/>
++		<button event-click='ShowMoreModal' text='更多🔽' preferred-height='8'/>
+ 		<vertical id='searchBoxContainer' preferred-width='44' pad-left='2'/>
+ 		<loading id="searchInProgress" preserve-aspect="true" ignore-layout='true' size-delta-x='6' anchor-min-x='0.33' anchor-max-x='0.33'/>
+ 
+ 		<vertical preferred-width='44' pad-left='1'>
+-			<dropdown-list-setting id='sortDropdown' text='Sort' value="selectedSortMode" apply-on-change="true" choices='sortModeSelections' on-change='UpdateDataAndFilters'/>
++			<dropdown-list-setting id='sortDropdown' text='排序' value="selectedSortMode" apply-on-change="true" choices='sortModeSelections' formatter='FormatSortMode' on-change='UpdateDataAndFilters'/>
+ 		</vertical>
+ 	</horizontal>
+ 	<horizontal preferred-height='75' pad-top='3' pad-bottom='2' preferred-width='80'>
+@@ -17,10 +17,10 @@
+ 		<vertical preferred-width='40' bg='round-rect-panel' pad='2' child-expand-height='false'>
+ 			<macro.as-host host='selectedSongView'>
+ 				<horizontal preferred-height='6'>
+-					<text id="selectedSongAuthor" align='Center' font-size='3.2' overflow-mode='Ellipsis' word-wrapping='false' color='#CCC' text='Loading...' rich-text='false'/>
++					<text id="selectedSongAuthor" align='Center' font-size='3.2' overflow-mode='Ellipsis' word-wrapping='false' color='#CCC' text='加载中...' rich-text='false'/>
+ 				</horizontal>
+ 				<horizontal preferred-height='4'>
+-					<text id="selectedSongName" align='Center' font-size='2.7' overflow-mode='Ellipsis' word-wrapping='false' text='Please wait' rich-text='false'/>
++					<text id="selectedSongName" align='Center' font-size='2.7' overflow-mode='Ellipsis' word-wrapping='false' text='请稍候' rich-text='false'/>
+ 				</horizontal>
+ 				<horizontal child-align='MiddleCenter' vertical-fit="PreferredSize" preferred-height="28">
+ 					<image id="coverImage" preserve-aspect="true"/>
+@@ -30,10 +30,10 @@
+ 					<text id="selectedSongDiffInfo" align='Center' font-size='2.5' word-wrapping='false' color='#CCC' text=''/>
+ 				</horizontal>
+ 				<vertical vertical-fit="PreferredSize" active="false" id="detailActions">
+-					<primary-button id="downloadButton" on-click='Download' text='Download' horizontal-fit='Unconstrained' font-size='3.5' active='false'/>
+-					<primary-button id="playButton" on-click='Play' text='Play' horizontal-fit='Unconstrained' font-size='3.5' active='false'/>
+-					<button on-click='ShowSongDetails' text='Upload Details' horizontal-fit='Unconstrained' font-size='3.5'/>
+-					<button on-click='FilterByUploader' text='Filter by Uploader' horizontal-fit='Unconstrained' font-size='3.2'/>
++					<primary-button id="downloadButton" on-click='Download' text='下载' horizontal-fit='Unconstrained' font-size='3.5' active='false'/>
++					<primary-button id="playButton" on-click='Play' text='播放' horizontal-fit='Unconstrained' font-size='3.5' active='false'/>
++					<button on-click='ShowSongDetails' text='上传详情' horizontal-fit='Unconstrained' font-size='3.5'/>
++					<button on-click='FilterByUploader' text='按上传者筛选' horizontal-fit='Unconstrained' font-size='3.2'/>
+ 				</vertical>
+ 			</macro.as-host>
+ 		</vertical>
+@@ -41,21 +41,21 @@
+ 	
+ 	<modal clickerino-offerino-closerino='true' move-to-center='false' show-event='ShowMoreModal' hide-event='HideMoreModal' size-delta-x='50' size-delta-y='35' anchor-pos-x='-18' anchor-pos-y='14'>
+ 		<vertical horizontal-fit='Unconstrained' pad='2' pad-bottom='-2'>
+-			<primary-button text='Batch Download' click-event='HideMoreModal' on-click='ShowMultiDlModal' horizontal-fit='Unconstrained'/>
+-			<primary-button text='Create / Update Playlist' click-event='HideMoreModal' on-click='ShowPlaylistCreation' horizontal-fit='Unconstrained'/>
+-			<primary-button text='BetterSongSearch Settings' click-event='HideMoreModal' on-click='ShowSettings' horizontal-fit='Unconstrained'/>
++			<primary-button text='批量下载' click-event='HideMoreModal' on-click='ShowMultiDlModal' horizontal-fit='Unconstrained'/>
++			<primary-button text='创建 / 更新播放列表' click-event='HideMoreModal' on-click='ShowPlaylistCreation' horizontal-fit='Unconstrained'/>
++			<primary-button text='BetterSongSearch 设置' click-event='HideMoreModal' on-click='ShowSettings' horizontal-fit='Unconstrained'/>
+ 		</vertical>
+ 	</modal>
+ 	
+ 	<modal clickerino-offerino-closerino='true' show-event='downloadCancelConfirm' hide-event='CloseDownloadCancelConfirm' size-delta-x='80' size-delta-y='40'>
+ 		<vertical horizontal-fit='Unconstrained' pad='4' pad-top='9'>
+ 			<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
+-				<text text='BetterSongSearch - Pending Downloads' align='Center'/>
++				<text text='BetterSongSearch - 待处理下载' align='Center'/>
+ 			</horizontal>
+-			<text text='You still have pending downloads which would be stopped by closing Better Song Search. Continue?' word-wrapping='true' align='Capline'/>
++			<text text='还有未完成的下载，关闭 BetterSongSearch 会中断它们。继续吗？' word-wrapping='true' align='Capline'/>
+ 			<horizontal pad-top='4'>
+-				<primary-button text='Yes' on-click='ForcedUIClose' click-event='CloseDownloadCancelConfirm'/>
+-				<button text='Cancel' on-click='ForcedUICloseCancel' click-event='CloseDownloadCancelConfirm'/>
++				<primary-button text='是' on-click='ForcedUIClose' click-event='CloseDownloadCancelConfirm'/>
++				<button text='取消' on-click='ForcedUICloseCancel' click-event='CloseDownloadCancelConfirm'/>
+ 			</horizontal>
+ 		</vertical>
+ 	</modal>
+--- a/UI/Views/SplitViews/GenrePicker.bsml
++++ b/UI/Views/SplitViews/GenrePicker.bsml
+@@ -2,7 +2,7 @@
+ 	<modal clickerino-offerino-closerino='true' hide-event='CloseGenreModal' show-event='OpenGenreModal' size-delta-x='80' size-delta-y='78'>
+ 		<vertical horizontal-fit='Unconstrained' pad='4' pad-bottom='2' pad-top='9'>
+ 			<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
+-				<text text='BetterSongSearch - Genre Filter' align='Center' font-size='4'/>
++				<text text='BetterSongSearch - 类型筛选' align='Center' font-size='4'/>
+ 			</horizontal>
+ 			<horizontal horizontal-fit='PreferredSize'>
+ 				<vertical horizontal-fit='Unconstrained'>
+@@ -10,7 +10,7 @@
+ 						<horizontal child-expand-width='false' child-align='MiddleLeft' spacing='2'>
+ 							<clickable-text id='includeButton' text='~mappedName' font-size='3.5' on-click='IncludeGenre'/>
+ 							<horizontal pad-bottom='1' child-expand-width='false'>
+-								<clickable-text id='excludeButton' text='❌' font-size='2.4' on-click='ExcludeGenre' hover-hint='Explicitly exclude any Map tagged with this Genre'/>
++								<clickable-text id='excludeButton' text='❌' font-size='2.4' on-click='ExcludeGenre' hover-hint='排除所有带有该类型的谱面'/>
+ 							</horizontal>
+ 						</horizontal>
+ 					</custom-list>
+@@ -18,9 +18,9 @@
+ 				<vertical id='scrollbarContainer' preferred-width='8'/>
+ 			</horizontal>
+ 			<horizontal>
+-				<primary-button text='Select' event-click='CloseGenreModal' on-click='SelectGenre'/>
+-				<button text='Clear Selection' event-click='CloseGenreModal' on-click='ClearGenre'/>
+-				<button text='Close' click-event='CloseGenreModal'/>
++				<primary-button text='选择' event-click='CloseGenreModal' on-click='SelectGenre'/>
++				<button text='清除选择' event-click='CloseGenreModal' on-click='ClearGenre'/>
++				<button text='关闭' click-event='CloseGenreModal'/>
+ 			</horizontal>
+ 		</vertical>
+ 	</modal>
+--- a/UI/Views/SplitViews/MultiDl.bsml
++++ b/UI/Views/SplitViews/MultiDl.bsml
+@@ -1,16 +1,16 @@
+ <modal clickerino-offerino-closerino='true' show-event='ShowModal' hide-event='CloseModal' size-delta-x='80' size-delta-y='55' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ 	<vertical horizontal-fit='Unconstrained' pad='4' pad-top='9'>
+ 		<horizontal bg='panel-top-gradient'  ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
+-			<text text='BetterSongSearch - Batch Download' align='Center'/>
++			<text text='BetterSongSearch - 批量下载' align='Center'/>
+ 		</horizontal>
+-		<text text='Download a certain amount of songs at once that match your criteria, starting from your scroll location in the list' word-wrapping='true'/>
++		<text text='一次下载指定数量、符合当前筛选条件的歌曲，从你列表中的当前位置开始' word-wrapping='true'/>
+ 		<horizontal>
+-			<slider-setting min='5' max='100' increment='1' text='Amount' integer-only='true' id='multiDlCountSlider' show-buttons='true'/>
++			<slider-setting min='5' max='100' increment='1' text='数量' integer-only='true' id='multiDlCountSlider' show-buttons='true'/>
+ 		</horizontal>
+-		<text font-size='3' font-color='#CCC' text='Want to download even more? You can create a Playlist and download that in the background with PlaylistManager!' word-wrapping='true'/>
++		<text font-size='3' font-color='#CCC' text='想下载更多？可以创建播放列表，用 PlaylistManager 在后台下载！' word-wrapping='true'/>
+ 		<horizontal pad-top='4'>
+-			<primary-button text='Download' on-click='StartMultiDownload' click-event='CloseModal'/>
+-			<button text='Cancel' click-event='CloseModal'/>
++			<primary-button text='下载' on-click='StartMultiDownload' click-event='CloseModal'/>
++			<button text='取消' click-event='CloseModal'/>
+ 		</horizontal>
+ 	</vertical>
+ </modal>--- a/UI/Views/SplitViews/PlaylistCreation.bsml
++++ b/UI/Views/SplitViews/PlaylistCreation.bsml
+@@ -2,18 +2,18 @@
+ 	<modal clickerino-offerino-closerino='true' show-event='ShowModal' hide-event='CloseModal' size-delta-x='90' size-delta-y='80'>
+ 		<vertical horizontal-fit='Unconstrained' pad='4' pad-top='9'>
+ 			<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
+-				<text text='BetterSongSearch - Playlist Creation' align='Center'/>
++				<text text='BetterSongSearch - 创建播放列表' align='Center'/>
+ 			</horizontal>
+-			<text text="Creates a Playlist based off your current Search / Filter settings. Songs are picked starting from your list position, duplicate songs are prevented. The playlist is saved in a BetterSongSearch sub-folder" word-wrapping='true'/>
++			<text text="根据当前搜索 / 筛选设置创建播放列表。歌曲从你当前列表位置开始挑选，自动跳过重复歌曲；播放列表保存到 BetterSongSearch 子文件夹" word-wrapping='true'/>
+ 			<vertical horizontal-fit='Unconstrained' child-expand-height='false'>
+-				<string-setting text='Playlist Name' id='playlistName'/>
+-				<toggle-setting text='Clear if already exists' value='clearExisting' apply-on-change='true'/>
+-				<toggle-setting text='Highlight matching difficulties' value='hightlightDiffs' apply-on-change='true'/>
+-				<slider-setting min='20' max='3000' increment='20' text='Amount of Songs' integer-only='true' id='playlistSongsCountSlider' show-buttons='true'/>
++				<string-setting text='播放列表名称' id='playlistName'/>
++				<toggle-setting text='若已存在则清空' value='clearExisting' apply-on-change='true'/>
++				<toggle-setting text='高亮匹配的难度' value='hightlightDiffs' apply-on-change='true'/>
++				<slider-setting min='20' max='3000' increment='20' text='歌曲数量' integer-only='true' id='playlistSongsCountSlider' show-buttons='true'/>
+ 			</vertical>
+ 			<horizontal pad-top='4'>
+-				<primary-button text='Create' on-click='CreatePlaylist'/>
+-				<button text='Cancel' click-event='CloseModal'/>
++				<primary-button text='创建' on-click='CreatePlaylist'/>
++				<button text='取消' click-event='CloseModal'/>
+ 			</horizontal>
+ 		</vertical>
+ 	</modal>
+@@ -21,12 +21,12 @@
+ 	<modal clickerino-offerino-closerino='true' show-event='ShowResultModal' hide-event='CloseResultModal' size-delta-x='80' size-delta-y='40'>
+ 		<vertical horizontal-fit='Unconstrained' pad='4' pad-top='9'>
+ 			<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
+-				<text text='BetterSongSearch - Playlist Creation' align='Center'/>
++				<text text='BetterSongSearch - 创建播放列表' align='Center'/>
+ 			</horizontal>
+ 			<horizontal pad-bottom='4'>
+-				<text id='resultText' text='Joe' word-wrapping='true' align='Center'/>
++				<text id='resultText' text='示例' word-wrapping='true' align='Center'/>
+ 			</horizontal>
+-			<primary-button text='OK' click-event='CloseResultModal'/>
++			<primary-button text='确定' click-event='CloseResultModal'/>
+ 		</vertical>
+ 	</modal>
+ </bg>--- a/UI/Views/SplitViews/PlaylistCreation.cs
++++ b/UI/Views/SplitViews/PlaylistCreation.cs
+@@ -31,7 +31,7 @@
+ 
+ 		public void Open() {
+ 			if(IPA.Loader.PluginManager.GetPluginFromId("BeatSaberPlaylistsLib") == null) {
+-				resultText.text = "You dont have 'BeatSaberPlaylistsLib' installed which is required to create Playlists. You can get it in ModAssistant.";
++				resultText.text = "你没有安装创建播放列表所需的 'BeatSaberPlaylistsLib'，可以在 ModAssistant 中安装。";
+ 				parserParams.EmitEvent("ShowResultModal");
+ 				return;
+ 			}
+@@ -64,7 +64,7 @@
+ 			var fName = string.Concat(playlistName.Text.Split(Path.GetInvalidFileNameChars())).Trim();
+ 
+ 			if(fName.Length == 0) {
+-				ShowResult("Your Playlist name is invalid");
++				ShowResult("播放列表名称无效");
+ 				return;
+ 			}
+ 
+@@ -133,8 +133,8 @@
+ 
+ 				ShowResult($"Added <b><color=#CCC>{addedSongs}</color></b> Songs to Playlist <b><color=#CCC>{playlistName.Text}</color></b> (Contains {plist.Count} now)");
+ 			} catch(Exception ex) {
+-				ShowResult($"Playlist failed to Create: More details in log, {ex.GetType().Name}");
+-				Plugin.Log.Warn("Failed to create Playlist:");
++				ShowResult($"创建播放列表失败：详情见日志 {ex.GetType().Name}");
++				Plugin.Log.Warn("创建播放列表失败：");
+ 				Plugin.Log.Warn(ex);
+ 			}
+ 		}
+--- a/UI/Views/SplitViews/Presets.bsml
++++ b/UI/Views/SplitViews/Presets.bsml
+@@ -2,7 +2,7 @@
+ 	<modal clickerino-offerino-closerino='true' hide-event='ClosePresets' show-event='OpenPresets' size-delta-x='80' size-delta-y='78'>
+ 		<vertical horizontal-fit='Unconstrained' pad='4' pad-bottom='2' pad-top='9'>
+ 			<horizontal bg='panel-top-gradient'  ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
+-				<text text='BetterSongSearch - Filter Presets' align='Center' font-size='4'/>
++				<text text='BetterSongSearch - 筛选预设' align='Center' font-size='4'/>
+ 			</horizontal>
+ 			<horizontal horizontal-fit='PreferredSize'>
+ 				<vertical horizontal-fit='Unconstrained'>
+@@ -15,10 +15,10 @@
+ 				<vertical id='presetScrollbarContainer' preferred-width='8'/>
+ 			</horizontal>
+ 			<horizontal>
+-				<button text='Save..' click-event='ClosePresets,OpenAddPresetModal'/>
+-				<button text='Load' id='loadButton' event-click='ClosePresets' on-click='LoadPreset'/>
+-				<button text='Delete' id='deleteButton' on-click='DeletePreset'/>
+-				<button text='Close' click-event='ClosePresets'/>
++				<button text='保存..' click-event='ClosePresets,OpenAddPresetModal'/>
++				<button text='加载' id='loadButton' event-click='ClosePresets' on-click='LoadPreset'/>
++				<button text='删除' id='deleteButton' on-click='DeletePreset'/>
++				<button text='关闭' click-event='ClosePresets'/>
+ 			</horizontal>
+ 		</vertical>
+ 	</modal>
+@@ -27,13 +27,13 @@
+ 		<vertical horizontal-fit='Unconstrained' pad='4' pad-top='-1'>
+ 			<horizontal pad-right='-2' pad-left='-2'>
+ 				<horizontal bg='panel-top-gradient'>
+-					<text text='BetterSongSearch - Save Preset' align='Center' font-size='4'/>
++					<text text='BetterSongSearch - 保存预设' align='Center' font-size='4'/>
+ 				</horizontal>
+ 			</horizontal>
+-			<string-setting id='newPresetName' text='Name'/>
++			<string-setting id='newPresetName' text='名称'/>
+ 			<horizontal>
+-				<button text='Save' click-event='CloseAddPresetModal,OpenPresets' on-click='AddPreset'/>
+-				<button text='Cancel' click-event='OpenPresets,CloseAddPresetModal'/>
++				<button text='保存' click-event='CloseAddPresetModal,OpenPresets' on-click='AddPreset'/>
++				<button text='取消' click-event='OpenPresets,CloseAddPresetModal'/>
+ 			</horizontal>
+ 		</vertical>
+ 	</modal>
+--- a/UI/Views/SplitViews/Settings.bsml
++++ b/UI/Views/SplitViews/Settings.bsml
+@@ -2,16 +2,16 @@
+ 	<modal clickerino-offerino-closerino='true' hide-event='CloseSettingsModal' show-event='ShowModal' size-delta-x='80' size-delta-y='55'>
+ 		<vertical horizontal-fit='Unconstrained' pad='4' pad-top='9'>
+ 			<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
+-				<text text='BetterSongSearch - Settings' align='Center'/>
++				<text text='BetterSongSearch - 设置' align='Center'/>
+ 			</horizontal>
+ 			<macro.as-host host='cfgInstance'>
+-				<toggle-setting text='Return to BSS from Solo' value="returnToBssFromSolo" bind-value="true" apply-on-change="true" hover-hint="When Playing a song from Better Song Search, return once leaving the Solo menu"/>
+-				<toggle-setting text='Download Song previews' value="loadSongPreviews" bind-value="true" apply-on-change="true" hover-hint="Load and play a short preview of songs not downloaded yet"/>
+-				<toggle-setting text='Smaller Font size' value="smallerFontSize" bind-value="true" apply-on-change="true" hover-hint="Makes the Font size of the Song List smaller"/>
++				<toggle-setting text='从 Solo 返回 BSS' value="returnToBssFromSolo" bind-value="true" apply-on-change="true" hover-hint="从 BetterSongSearch 播放歌曲后，离开 Solo 菜单时返回"/>
++				<toggle-setting text='下载歌曲预览' value="loadSongPreviews" bind-value="true" apply-on-change="true" hover-hint="为未下载的歌曲加载并播放短预览"/>
++				<toggle-setting text='更小字号' value="smallerFontSize" bind-value="true" apply-on-change="true" hover-hint="把歌曲列表的字号调小"/>
+ 			</macro.as-host>
+-			<list-setting text='Preferred Leaderboard' value="preferredLeaderboard" choices="preferredLeaderboardChoices" bind-value="true" apply-on-change="true" hover-hint="If a song is ranked on multiple leaderboards this decides which leaderboards Star value to display and use when filtering"/>
++			<list-setting text='首选排行榜' value="preferredLeaderboard" choices="preferredLeaderboardChoices" bind-value="true" apply-on-change="true" hover-hint="当歌曲在多个排行榜有排位时，决定显示并按哪个排行榜的星数筛选"/>
+ 			<horizontal pad-top="2">
+-				<button text='Close' click-event='CloseSettingsModal'/>
++				<button text='关闭' click-event='CloseSettingsModal'/>
+ 			</horizontal>
+ 		</vertical>
+ 	</modal>
+--- a/UI/Views/SplitViews/UploadDetails.bsml
++++ b/UI/Views/SplitViews/UploadDetails.bsml
+@@ -1,29 +1,29 @@
+ <modal clickerino-offerino-closerino='true' show-event='ShowModal' hide-event='CloseModal' size-delta-x='90' size-delta-y='75' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ 	<vertical horizontal-fit='Unconstrained' pad='4' pad-top='9'>
+ 		<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
+-			<text text='BetterSongSearch - Upload Details' align='Center'/>
++			<text text='BetterSongSearch - 上传详情' align='Center'/>
+ 		</horizontal>
+ 		<horizontal vertical-fit='Unconstrained' horizontal-fit='Unconstrained'>
+ 			<vertical child-expand-height='false' preferred-width="25">
+-				<text text="Song Key" align="Center" color='#7CF'/>
++				<text text="歌曲 Key" align="Center" color='#7CF'/>
+ 				<vertical>
+ 					<text id="selectedSongKey" align="Center" all-uppercase='true'/>
+-					<text text="BeatSaver Rating" align="Center" color='#7CF'/>
++					<text text="BeatSaver 评分" align="Center" color='#7CF'/>
+ 					<text id="selectedRating" align="Center"/>
+-					<!--<text text="Downloads" align="Center" color='#7CF'/>
++					<!--<text text="下载量" align="Center" color='#7CF'/>
+ 					<text id="selectedDownloadCount" align="Center"/>-->
+-					<text text="Characteristics" align="Center" color='#7CF'/>
++					<text text="模式" align="Center" color='#7CF'/>
+ 					<text id="selectedCharacteristics" align="Center" font-size='3.3' word-wrapping='true'/>
+ 				</vertical>
+ 			</vertical>
+ 			<vertical child-expand-height="false" pad-left="6">
+-				<text text="Description" align="Center" color='#7CF'/>
++				<text text="描述" align="Center" color='#7CF'/>
+ 				<loading id="songDetailsLoading" preserve-aspect="true" preferred-height="20"/>
+ 				<vertical horizontal-fit='PreferredSize' preferred-width="60">
+ 					<text-page id="selectedSongDescription" align="Center" word-wrapping="true"/>
+ 				</vertical>
+ 			</vertical>
+ 		</horizontal>
+-		<button event-click='CloseModal' text='Close Details'/>
++		<button event-click='CloseModal' text='关闭详情'/>
+ 	</vertical>
+ </modal>--- /dev/null
++++ b/Util/CjkFontFallback.cs
+@@ -0,0 +1,115 @@
++using BeatSaberMarkupLanguage;
++using BeatSaberMarkupLanguage.Util;
++using IPA.Utilities.Async;
++using System;
++using System.Linq;
++using System.Threading.Tasks;
++using TMPro;
++
++namespace BetterSongSearch.Util {
++	/// <summary>
++	/// 中文字体兜底。
++	///
++	/// BSML 1.12.x 启动时会把游戏自带的中日韩 fallback 字体从主字体上移除，只补一个不含中文的
++	/// Segoe UI，导致插件 UI 里的中文变成方块。这里在系统字体加载完成、主菜单出现后，把 Windows
++	/// 自带的中文字体挂到 BSML 主字体的 fallback 链上。任何一步失败只写日志，不影响插件加载。
++	///
++	/// 注意：可能有多个插件同时做同样的兜底（另一个插件也会调用 BSML 的字体加载），
++	/// 因此字体列表/主字体可能晚一点才就绪，这里做有限次重试而不是只试一次。
++	/// </summary>
++	internal static class CjkFontFallback {
++		private static readonly string[] CandidateFamilies = {
++			"Microsoft YaHei UI",
++			"Microsoft YaHei",
++			"Microsoft JhengHei UI",
++			"SimSun",
++		};
++
++		private const int MaxAttempts = 60;
++		private const int RetryDelayMs = 250;
++		private const int ReloadFontsEveryAttempts = 8;
++
++		internal static void Init() {
++			Task.Run(ApplyWhenReadyAsync);
++		}
++
++		private static async Task ApplyWhenReadyAsync() {
++			try {
++				await FontManager.AsyncLoadSystemFonts();
++			} catch(Exception ex) {
++				Plugin.Log?.Warn($"CJK font fallback: 系统字体加载失败：{ex.Message}");
++			}
++
++			try {
++				await MainMenuAwaiter.WaitForMainMenuAsync();
++			} catch(Exception ex) {
++				Plugin.Log?.Warn($"CJK font fallback: 等待主菜单失败：{ex.Message}");
++				return;
++			}
++
++			for(int attempt = 0; attempt < MaxAttempts; attempt++) {
++				try {
++					int added = await UnityMainThreadTaskScheduler.Factory.StartNew(ApplyOnMainThread);
++					if(added > 0) {
++						Plugin.Log?.Info($"CJK font fallback: 已挂载 {added} 个中文字体到 BSML 主字体");
++						return;
++					}
++				} catch(Exception ex) {
++					Plugin.Log?.Warn($"CJK font fallback: 应用字体失败：{ex.Message}");
++					return;
++				}
++
++				// 另一个插件可能正在同时加载字体，隔一会儿重新尝试一次系统字体加载。
++				if(attempt > 0 && attempt % ReloadFontsEveryAttempts == 0) {
++					try {
++						await FontManager.AsyncLoadSystemFonts();
++					} catch {
++						// 忽略：下一次轮询继续尝试
++					}
++				}
++
++				await Task.Delay(RetryDelayMs);
++			}
++
++			Plugin.Log?.Warn("CJK font fallback: 未能挂载中文字体（可能需要安装微软雅黑，或主字体尚未就绪）");
++		}
++
++		/// <summary>必须在主线程调用。返回本次新增的字体数量。</summary>
++		private static int ApplyOnMainThread() {
++			TMP_FontAsset mainFont = BeatSaberUI.MainTextFont;
++			if(mainFont == null)
++				return 0;
++
++			var fallbacks = mainFont.fallbackFontAssetTable;
++			if(fallbacks == null)
++				return 0;
++
++			int added = 0;
++			int alreadyPresent = 0;
++			foreach(string family in CandidateFamilies) {
++				try {
++					if(!FontManager.TryGetTMPFontByFamily(family, out TMP_FontAsset font) || font == null)
++						continue;
++
++					// 其它插件可能已经挂过同样的字体，这种情况也算"字体就绪"，不再重试。
++					if(fallbacks.Any(x => x != null && x.name == font.name)) {
++						alreadyPresent++;
++						continue;
++					}
++
++					fallbacks.Add(font);
++					added++;
++				} catch(Exception ex) {
++					Plugin.Log?.Warn($"CJK font fallback: 加载字体 \"{family}\" 失败：{ex.Message}");
++				}
++			}
++
++			if(added == 0 && alreadyPresent > 0)
++				return 1;
++
++			// added == 0 时可能是字体链里已存在（其它插件已挂载）或字体还没加载好。
++			// 两种情况都由调用方继续重试 / 结束，不在这里区分。
++			return added;
++		}
++	}
++}
+--- a/Util/MultithreadedBeatsaverDownloader.cs
++++ b/Util/MultithreadedBeatsaverDownloader.cs
+@@ -75,8 +75,8 @@
+ 				resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, token);
+ 				Plugin.Log.Debug(string.Format("[{0}-{1}] Opened connection: {2}", start, start + length, resp.StatusCode));
+ 
+-				if((int)resp.StatusCode == 429 || resp.ReasonPhrase == "Too Many Requests")
+-					throw new Exception("Ratelimited, retry later");
++				if((int)resp.StatusCode == 429 || resp.ReasonPhrase == "请求过多")
++					throw new Exception("被限流，请稍后重试");
+ 
+ 				if(resp.StatusCode != HttpStatusCode.OK && resp.StatusCode != HttpStatusCode.PartialContent)
+ 					throw new Exception($"Unexpected HTTP response: {resp.StatusCode} {resp.ReasonPhrase}");
+@@ -84,7 +84,7 @@
+ 				int len = (int)(resp.Content.Headers.ContentLength ?? 0);
+ 
+ 				if(len == 0)
+-					throw new Exception("Response has no length");
++					throw new Exception("响应缺少长度信息");
+ 
+ 				int end = len + start;
+ 
+@@ -144,7 +144,7 @@
+ 						Plugin.Log.Debug(string.Format("[{0}-{1}] Downloaded {2} bytes ({3} left)", start, start + length, pos, end - pos));
+ 
+ 						if(pos != end)
+-							throw new Exception("Response was incomplete");
++							throw new Exception("响应不完整");
+ 					} catch(Exception ex) {
+ 						cleanup(ex);
+ 					}
+@@ -188,13 +188,13 @@
+ 						offs += bytesPerConnection;
+ 					}
+ 
+-					Plugin.Log.Debug("Waiting for all connections to open...");
++					Plugin.Log.Debug("等待所有连接建立...");
+ 					// Wait for all connections to open
+ 					await Task.WhenAll(connectingRequests);
+ 					initialDl = initialDl.Concat(connectingRequests.Select(x => x.Result));
+ 				}
+ 
+-				Plugin.Log.Debug("Waiting for all chunks to download...");
++				Plugin.Log.Debug("等待所有分块下载完成...");
+ 				// Now that all connections exist wait for them to finish downloading their chunk
+ 				await Task.WhenAll(initialDl);
+ 
+--- a/Util/UpdateChecker.cs
++++ b/Util/UpdateChecker.cs
+@@ -48,7 +48,7 @@
+ 	//						versionTag = vStr,
+ 	//						versionUrl = x.GetValue("html_url")?.Value<string>() ?? $"https://github.com/{RepoPath}/releases/latest",
+ 	//						releaseDate = DateTime.Parse(x.GetValue("published_at").Value<string>(), null, System.Globalization.DateTimeStyles.RoundtripKind),
+-	//						releaseText = x.GetValue("body")?.Value<string>() ?? "No release notes"
++	//						releaseText = x.GetValue("body")?.Value<string>() ?? "暂无更新说明"
+ 	//					};
+ 	//				}
+ 	//			}
