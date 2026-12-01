@@ -30,7 +30,7 @@ namespace BetterSongSearch.UI {
 		string FormatSortMode(object value) => value?.ToString() switch {
 			"Newest Upload" => "最新上传",
 			"Oldest Upload" => "最早上传",
-			"Ranked/Qualified time" => "排位/资格时间",
+			"Ranked/Qualified time" => "排位/资格变更",
 			"Most Stars" => "星数最多",
 			"Least Stars" => "星数最少",
 			"Best rated" => "评分最高",
