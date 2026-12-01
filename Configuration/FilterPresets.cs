@@ -228,6 +228,7 @@ namespace BetterSongSearch.Configuration {
 			"90Degree" => "90 度",
 			"360Degree" => "360 度",
 			"Lightshow" => "灯光秀",
+			"Custom" => "自定义",
 			_ => value?.ToString(),
 		};
 
@@ -245,6 +246,10 @@ namespace BetterSongSearch.Configuration {
 		[UIAction("FormatModOption")]
 		string FormatModOption(object value) => value?.ToString() switch {
 			"Any" => "任意",
+			"Noodle Extensions" => "Noodle 扩展",
+			"Mapping Extensions" => "Mapping 扩展",
+			"Chroma" => "Chroma 染色",
+			"Cinema" => "Cinema 运镜",
 			_ => value?.ToString(),
 		};
 

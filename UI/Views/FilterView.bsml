@@ -1,7 +1,7 @@
 ﻿<vertical preferred-width="130" anchor-min-y="1" child-control-height="false" xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
 	<horizontal bg='panel-top-gradient' id='filterbarContainer' child-align='MiddleRight' child-control-width='false'>
 		<horizontal ignore-layout='true' pad-top='1'>
-			<text text='筛选' align='Center' font-size='7' italics='true'/>
+			<text text='筛选' align='Center' font-size='6' italics='true'/>
 		</horizontal>
 		<horizontal horizontal-fit='PreferredSize' spacing='2' pad-right='1'>
 			<button text='清除' on-click='ClearFilters'/>
@@ -20,9 +20,9 @@
 				</vertical>
 				<vertical child-control-height='false' bg='panel-top' pad='2' pad-bottom='1' pad-top='1' preferred-width='64'>
 					<text text='&lt;color=#DDD>谱面参数' align='Center' underlined='true' bold='true'  font-size='3.5' color='#69B' size-delta-y='5'/>
-					<slider-setting text='NJS' value="minimumNjs" bind-value="true" apply-on-change="true" max='~NJS_FILTER_MAX' increment='0.5' formatter='FormatShortFloat' on-change="UpdateData"/>
+					<slider-setting text='下落' value="minimumNjs" bind-value="true" apply-on-change="true" max='~NJS_FILTER_MAX' increment='0.5' formatter='FormatShortFloat' on-change="UpdateData" hover-hint='NJS（Notes Jump Speed）= 音符的跳跃/下落速度，数值越大下落越快'/>
 					<slider-setting text='MERGE_TO_PREV' value="maximumNjs" bind-value="true" apply-on-change="true" max='~NJS_FILTER_MAX' increment='0.5' formatter='FormatMaxNjs' on-change="UpdateData"/>
-					<slider-setting text='音符/秒' value="minimumNps" bind-value="true" apply-on-change="true" max='15' increment='0.5' formatter='FormatShortFloat' on-change="UpdateData"/>
+					<slider-setting text='密度' value="minimumNps" bind-value="true" apply-on-change="true" max='15' increment='0.5' formatter='FormatShortFloat' on-change="UpdateData" hover-hint='NPS（Notes Per Second）= 每秒音符数，数值越大谱面越密集'/>
 					<slider-setting text='MERGE_TO_PREV' value="maximumNps" bind-value="true" apply-on-change="true" max='~NPS_FILTER_MAX' increment='0.5' formatter='FormatMaxNps' on-change="UpdateData"/>
 				</vertical>
 				<vertical child-control-height='false' bg='panel-top' pad='2' pad-bottom='1' pad-top='1' preferred-width='64'>
@@ -58,7 +58,7 @@
 				</vertical>
 				<vertical child-control-height='false' bg='panel-top' pad='2' pad-bottom='1' pad-top='1' preferred-width='64'>
 					<text text='&lt;color=#DDD>Mod' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
-					<dropdown-list-setting id='modsRequirementDropdown' text='需求' value="mods" apply-on-change="true" bind-value="true" choices='modOptions' formatter='FormatModOption' on-change="UpdateData"/>
+					<dropdown-list-setting id='modsRequirementDropdown' text='需求' value="mods" apply-on-change="true" bind-value="true" choices='modOptions' formatter='FormatModOption' on-change="UpdateData" hover-hint='按谱面所需 Mod 筛选：Noodle/Mapping 是谱面扩展，Chroma 是灯光染色，Cinema 是电影运镜'/>
 				</vertical>
 			</vertical>
 		</horizontal>
