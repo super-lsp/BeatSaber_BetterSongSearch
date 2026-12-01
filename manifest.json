@@ -1,9 +1,9 @@
 ﻿{
     "id": "BetterSongSearch",
-    "name": "BetterSongSearch",
+    "name": "更好搜歌",
     "author": "Kinsi55",
     "version": "0.8.1",
-    "description": "Search and download songs with a lot of filtering and sorting options and without frustration!",
+    "description": "带大量筛选与排序选项、告别折磨地搜索和下载歌曲！",
     "gameVersion": "1.38.0",
     "dependsOn": {
         "BSIPA": "^4.3.5",

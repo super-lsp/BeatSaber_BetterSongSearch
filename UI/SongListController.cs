@@ -26,6 +26,18 @@ namespace BetterSongSearch.UI {
 		[UIParams] readonly BSMLParserParams parserParams = null;
 
 		public void ShowCloseConfirmation() => parserParams.EmitEvent("downloadCancelConfirm");
+		[UIAction("FormatSortMode")]
+		string FormatSortMode(object value) => value?.ToString() switch {
+			"Newest Upload" => "最新上传",
+			"Oldest Upload" => "最早上传",
+			"Ranked/Qualified time" => "排位/资格时间",
+			"Most Stars" => "星数最多",
+			"Least Stars" => "星数最少",
+			"Best rated" => "评分最高",
+			"Worst rated" => "评分最低",
+			_ => value?.ToString(),
+		};
+
 		[UIAction("ForcedUIClose")] void ForcedUIClose() => BSSFlowCoordinator.ConfirmCancelCallback(true);
 		[UIAction("ForcedUICloseCancel")] void ForcedUICloseCancel() => BSSFlowCoordinator.ConfirmCancelCallback(false);
 
@@ -72,9 +84,9 @@ namespace BetterSongSearch.UI {
 				songList.ReloadData();
 
 				if(BSSFlowCoordinator.songsList.Length == filteredSongsList.Count) {
-					songSearchPlaceholder.text = $"Search by Song, Key, Mapper..";
+					songSearchPlaceholder.text = $"按歌曲、Key、谱师搜索..";
 				} else {
-					songSearchPlaceholder.text = $"Search {searchedSongsList.Count} songs";
+					songSearchPlaceholder.text = $"搜索 {searchedSongsList.Count} 首歌曲";
 				}
 
 				if(selectedSongView.selectedSong == null) {

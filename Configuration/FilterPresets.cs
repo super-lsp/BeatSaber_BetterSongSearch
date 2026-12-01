@@ -159,36 +159,94 @@ namespace BetterSongSearch.Configuration {
 
 		[UIValue("difficulties")] public static readonly List<object> difficulties = Enum.GetNames(typeof(MapDifficulty)).Prepend("Any").ToList<object>();
 		[UIValue("characteristics")] public static readonly List<object> characteristics = Enum.GetNames(typeof(MapCharacteristic)).Prepend("Any").ToList<object>();
-		[UIValue("downloadedFilterOptions")] public static readonly List<object> downloadedFilterOptions = new List<object> { "Show all", "Only downloaded", "Hide downloaded" };
-		[UIValue("scoreFilterOptions")] public static readonly List<object> scoreFilterOptions = new List<object> { "Show all", "Hide passed", "Only passed" };
-		[UIValue("rankedFilterOptions")] public static readonly List<object> rankedFilterOptions = new List<object> { "Show all", "ScoreSaber Ranked", "BeatLeader Ranked", "ScoreSaber Qualified", "BeatLeader Qualified" };
+		[UIValue("downloadedFilterOptions")] public static readonly List<object> downloadedFilterOptions = new List<object> { "显示全部", "仅已下载", "隐藏已下载" };
+		[UIValue("scoreFilterOptions")] public static readonly List<object> scoreFilterOptions = new List<object> { "显示全部", "隐藏已通过", "仅已通过" };
+		[UIValue("rankedFilterOptions")] public static readonly List<object> rankedFilterOptions = new List<object> { "显示全部", "ScoreSaber 排位", "BeatLeader 排位", "ScoreSaber 资格", "BeatLeader 资格" };
 
 		[UIValue("modOptions")] public static readonly List<object> modOptions = new List<object> { "Any", "Noodle Extensions", "Mapping Extensions", "Chroma", "Cinema" };
 		[UIValue("mapStyles")] public static readonly List<object> mapStyles = new List<object> { "Any", "accuracy", "balanced", "challenge", "dance", "fitness", "speed", "tech" };
 
 		#region uiformatters
-		static string DateTimeToStr(int d) => FilterView.hideOlderThanOptions[d].ToString("MMM yyyy", CultureInfo.InvariantCulture);
-		static string FormatSongLengthLimitFloat(float d) => d >= SONG_LENGTH_FILTER_MAX ? "Unlimited" : TimeSpan.FromMinutes(d).ToString("mm\\:ss");
-		static string FormatMaxStarsFloat(float d) => d >= STAR_FILTER_MAX ? "Unlimited" : d.ToString("0.0");
+		static string DateTimeToStr(int d) => FilterView.hideOlderThanOptions[d].ToString("yyyy年M月", CultureInfo.InvariantCulture);
+		static string FormatSongLengthLimitFloat(float d) => d >= SONG_LENGTH_FILTER_MAX ? "不限" : TimeSpan.FromMinutes(d).ToString("mm\\:ss");
+		static string FormatMaxStarsFloat(float d) => d >= STAR_FILTER_MAX ? "不限" : d.ToString("0.0");
 		static string PercentFloat(float d) => d.ToString("0.0%");
-		static string FormatMaxNjs(float d) => d >= NJS_FILTER_MAX ? "Unlimited" : d.ToString();
-		static string FormatMaxNps(float d) => d >= NPS_FILTER_MAX ? "Unlimited" : d.ToString();
+		static string FormatMaxNjs(float d) => d >= NJS_FILTER_MAX ? "不限" : d.ToString();
+		static string FormatMaxNps(float d) => d >= NPS_FILTER_MAX ? "不限" : d.ToString();
 		static string FormatShortFloat(float d) => d.ToString("0.0");
 		string FormatUploaderShortInfo(string d) {
 			uploadersString = d;
 
 			if(d == "")
-				return "Show all";
+				return "显示全部";
 
-			return $"{(uploadersBlacklist ? "Hiding" : "Show only")} <color=#CCC>{uploaders.Count}</color> uploader{(uploaders.Count == 1 ? "" : "s")}";
+			return $"{(uploadersBlacklist ? "隐藏" : "仅显示")} <color=#CCC>{uploaders.Count}</color> 个上传者";
 		}
+		static readonly Dictionary<string, string> zhTagNames = new Dictionary<string, string> {
+			{ "Any", "任意" }, { "accuracy", "精准" }, { "balanced", "均衡" },
+			{ "challenge", "挑战" }, { "dance", "舞蹈" }, { "fitness", "健身" },
+			{ "speed", "速度" }, { "tech", "技术" },
+		};
+
 		internal static string FormatBeatSaverTag(string beatsaverTag) {
+			if(zhTagNames.TryGetValue(beatsaverTag, out var zhTag))
+				return zhTag;
+
 			if(SongDetailsCache.BeatSaverTagsMap.map.TryGetValue(beatsaverTag, out var mappedTag))
 				return mappedTag;
 
 			return beatsaverTag;
 		}
 		#endregion
+
+		/// <summary>把旧版（英文下拉选项）保存的预置值迁移为中文，避免过滤条件错乱。</summary>
+		internal void MigrateLegacyFilterValues() {
+			var legacy = new Dictionary<string, string> {
+				{ "Show all", "显示全部" },
+				{ "Only downloaded", "仅已下载" },
+				{ "Hide downloaded", "隐藏已下载" },
+				{ "Hide passed", "隐藏已通过" },
+				{ "Only passed", "仅已通过" },
+				{ "ScoreSaber Ranked", "ScoreSaber 排位" },
+				{ "BeatLeader Ranked", "BeatLeader 排位" },
+				{ "ScoreSaber Qualified", "ScoreSaber 资格" },
+				{ "BeatLeader Qualified", "BeatLeader 资格" },
+			};
+
+			if(legacy.TryGetValue(existingSongs, out var v1)) existingSongs = v1;
+			if(legacy.TryGetValue(existingScore, out var v2)) existingScore = v2;
+			if(legacy.TryGetValue(rankedState, out var v3)) rankedState = v3;
+		}
+
+		[UIAction("FormatCharacteristic")]
+		string FormatCharacteristic(object value) => value?.ToString() switch {
+			"Any" => "任意",
+			"Standard" => "标准",
+			"OneSaber" => "单剑",
+			"NoArrows" => "无方向",
+			"Lawless" => "无序",
+			"90Degree" => "90 度",
+			"360Degree" => "360 度",
+			"Lightshow" => "灯光秀",
+			_ => value?.ToString(),
+		};
+
+		[UIAction("FormatDifficulty")]
+		string FormatDifficulty(object value) => value?.ToString() switch {
+			"Any" => "任意",
+			"Easy" => "简单",
+			"Normal" => "普通",
+			"Hard" => "困难",
+			"Expert" => "专家",
+			"ExpertPlus" => "专家+",
+			_ => value?.ToString(),
+		};
+
+		[UIAction("FormatModOption")]
+		string FormatModOption(object value) => value?.ToString() switch {
+			"Any" => "任意",
+			_ => value?.ToString(),
+		};
 
 		public FilterOptions Clone() => (FilterOptions)MemberwiseClone();
 
@@ -209,7 +267,9 @@ namespace BetterSongSearch.Configuration {
 
 			foreach(var preset in Directory.GetFiles(ConfigUtil.PresetDir, "*.json")) {
 				try {
-					presets.Add(Path.GetFileNameWithoutExtension(preset), JsonConvert.DeserializeObject<FilterOptions>(File.ReadAllText(preset), JsonHelpers.leanDeserializeSettings));
+					var loadedPreset = JsonConvert.DeserializeObject<FilterOptions>(File.ReadAllText(preset), JsonHelpers.leanDeserializeSettings);
+					loadedPreset?.MigrateLegacyFilterValues();
+					presets.Add(Path.GetFileNameWithoutExtension(preset), loadedPreset);
 				} catch(Exception ex) {
 					Plugin.Log.Warn($"Failed to load Filter preset {Path.GetFileName(preset)}");
 					Plugin.Log.Error(ex);

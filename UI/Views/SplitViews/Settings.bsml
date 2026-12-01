@@ -2,16 +2,16 @@
 	<modal clickerino-offerino-closerino='true' hide-event='CloseSettingsModal' show-event='ShowModal' size-delta-x='80' size-delta-y='55'>
 		<vertical horizontal-fit='Unconstrained' pad='4' pad-top='9'>
 			<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
-				<text text='BetterSongSearch - Settings' align='Center'/>
+				<text text='BetterSongSearch - 设置' align='Center'/>
 			</horizontal>
 			<macro.as-host host='cfgInstance'>
-				<toggle-setting text='Return to BSS from Solo' value="returnToBssFromSolo" bind-value="true" apply-on-change="true" hover-hint="When Playing a song from Better Song Search, return once leaving the Solo menu"/>
-				<toggle-setting text='Download Song previews' value="loadSongPreviews" bind-value="true" apply-on-change="true" hover-hint="Load and play a short preview of songs not downloaded yet"/>
-				<toggle-setting text='Smaller Font size' value="smallerFontSize" bind-value="true" apply-on-change="true" hover-hint="Makes the Font size of the Song List smaller"/>
+				<toggle-setting text='从 Solo 返回 BSS' value="returnToBssFromSolo" bind-value="true" apply-on-change="true" hover-hint="从 BetterSongSearch 播放歌曲后，离开 Solo 菜单时返回"/>
+				<toggle-setting text='下载歌曲预览' value="loadSongPreviews" bind-value="true" apply-on-change="true" hover-hint="为未下载的歌曲加载并播放短预览"/>
+				<toggle-setting text='更小字号' value="smallerFontSize" bind-value="true" apply-on-change="true" hover-hint="把歌曲列表的字号调小"/>
 			</macro.as-host>
-			<list-setting text='Preferred Leaderboard' value="preferredLeaderboard" choices="preferredLeaderboardChoices" bind-value="true" apply-on-change="true" hover-hint="If a song is ranked on multiple leaderboards this decides which leaderboards Star value to display and use when filtering"/>
+			<list-setting text='首选排行榜' value="preferredLeaderboard" choices="preferredLeaderboardChoices" bind-value="true" apply-on-change="true" hover-hint="当歌曲在多个排行榜有排位时，决定显示并按哪个排行榜的星数筛选"/>
 			<horizontal pad-top="2">
-				<button text='Close' click-event='CloseSettingsModal'/>
+				<button text='关闭' click-event='CloseSettingsModal'/>
 			</horizontal>
 		</vertical>
 	</modal>

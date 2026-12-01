@@ -73,7 +73,7 @@ namespace BetterSongSearch.UI.CustomLists {
 					continue;
 
 				if(diffsLeft != 1 && i == diffs.Length - 1) {
-					diffs[i].text = $"<color=#0AD>+{diffsLeft} More";
+					diffs[i].text = $"<color=#0AD>+{diffsLeft} 更多";
 				} else {
 					sortedDiffs.MoveNext();
 					diffs[i].text = sortedDiffs.Current.formattedDiffDisplay;

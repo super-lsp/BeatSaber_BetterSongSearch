@@ -110,17 +110,17 @@ namespace BetterSongSearch.UI {
 				firstEntry.status = DownloadHistoryEntry.DownloadStatus.Downloaded;
 				firstEntry.statusDetails = "";
 			} catch(FileNotFoundException) {
-				errored("File not Found, Uploader probably deleted it");
+				errored("文件不存在，上传者可能已删除");
 			} catch(TaskCanceledException) {
-				errored("Download was cancelled");
+				errored("下载已取消");
 			} catch(Exception ex) {
 				if(!(ex is TaskCanceledException)) {
-					Plugin.Log.Warn("Download failed:");
+					Plugin.Log.Warn("下载失败：");
 					Plugin.Log.Warn(ex);
 				}
 
 				firstEntry.status = DownloadHistoryEntry.DownloadStatus.Failed;
-				firstEntry.statusDetails = $"{(firstEntry.retries < 3 ? "(Will retry)" : "")}: Details in log, {ex.Message} ({ex.GetType().Name})";
+				firstEntry.statusDetails = $"{(firstEntry.retries < 3 ? "(将重试)" : "")}: 详情见日志，{ex.Message}（{ex.GetType().Name}）";
 			}
 			firstEntry.downloadProgress = 1f;
 

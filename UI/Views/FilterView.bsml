@@ -1,34 +1,34 @@
 ﻿<vertical preferred-width="130" anchor-min-y="1" child-control-height="false" xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
 	<horizontal bg='panel-top-gradient' id='filterbarContainer' child-align='MiddleRight' child-control-width='false'>
 		<horizontal ignore-layout='true' pad-top='1'>
-			<text text='FILTERS' align='Center' font-size='7' italics='true'/>
+			<text text='筛选' align='Center' font-size='7' italics='true'/>
 		</horizontal>
 		<horizontal horizontal-fit='PreferredSize' spacing='2' pad-right='1'>
-			<button text='Clear' on-click='ClearFilters'/>
-			<button text='Presets' on-click='ShowPresets'/>
+			<button text='清除' on-click='ClearFilters'/>
+			<button text='预设' on-click='ShowPresets'/>
 		</horizontal>
 	</horizontal>
 	<macro.as-host host='currentFilter'>
 		<horizontal horizontal-fit='PreferredSize' pad='4' spacing='2' preferred-height='79' child-control-height='false'>
 			<vertical spacing='2'>
 				<vertical child-control-height='false' bg='panel-top' pad='2' pad-bottom='1' pad-top='1' preferred-width='64'>
-					<text text='&lt;color=#DDD>General' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
-					<list-setting text='Downloaded' value="existingSongs" choices='downloadedFilterOptions' bind-value="true" apply-on-change="true" on-change="UpdateData"/>
-					<list-setting text='Local score' value="existingScore" choices='scoreFilterOptions' bind-value="true" apply-on-change="true" on-change="UpdateData"/>
-					<slider-setting text='Length' value="minimumSongLength" bind-value="true" apply-on-change="true" max='10' increment='0.25' formatter='FormatSongLengthLimitFloat' on-change="UpdateData"/>
+					<text text='&lt;color=#DDD>常规' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
+					<list-setting text='已下载' value="existingSongs" choices='downloadedFilterOptions' bind-value="true" apply-on-change="true" on-change="UpdateData"/>
+					<list-setting text='本地分数' value="existingScore" choices='scoreFilterOptions' bind-value="true" apply-on-change="true" on-change="UpdateData"/>
+					<slider-setting text='时长' value="minimumSongLength" bind-value="true" apply-on-change="true" max='10' increment='0.25' formatter='FormatSongLengthLimitFloat' on-change="UpdateData"/>
 					<slider-setting text='MERGE_TO_PREV' value="maximumSongLength" bind-value="true" apply-on-change="true" max='~SONG_LENGTH_FILTER_MAX' increment='0.25' formatter='FormatSongLengthLimitFloat' on-change="UpdateData"/>
 				</vertical>
 				<vertical child-control-height='false' bg='panel-top' pad='2' pad-bottom='1' pad-top='1' preferred-width='64'>
-					<text text='&lt;color=#DDD>Mapping' align='Center' underlined='true' bold='true'  font-size='3.5' color='#69B' size-delta-y='5'/>
+					<text text='&lt;color=#DDD>谱面参数' align='Center' underlined='true' bold='true'  font-size='3.5' color='#69B' size-delta-y='5'/>
 					<slider-setting text='NJS' value="minimumNjs" bind-value="true" apply-on-change="true" max='~NJS_FILTER_MAX' increment='0.5' formatter='FormatShortFloat' on-change="UpdateData"/>
 					<slider-setting text='MERGE_TO_PREV' value="maximumNjs" bind-value="true" apply-on-change="true" max='~NJS_FILTER_MAX' increment='0.5' formatter='FormatMaxNjs' on-change="UpdateData"/>
-					<slider-setting text='Notes/s' value="minimumNps" bind-value="true" apply-on-change="true" max='15' increment='0.5' formatter='FormatShortFloat' on-change="UpdateData"/>
+					<slider-setting text='音符/秒' value="minimumNps" bind-value="true" apply-on-change="true" max='15' increment='0.5' formatter='FormatShortFloat' on-change="UpdateData"/>
 					<slider-setting text='MERGE_TO_PREV' value="maximumNps" bind-value="true" apply-on-change="true" max='~NPS_FILTER_MAX' increment='0.5' formatter='FormatMaxNps' on-change="UpdateData"/>
 				</vertical>
 				<vertical child-control-height='false' bg='panel-top' pad='2' pad-bottom='1' pad-top='1' preferred-width='64'>
-					<text text='&lt;color=#DDD>Ranked' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
-					<dropdown-list-setting text='Ranked Status' value="rankedState" choices='rankedFilterOptions' bind-value="true" apply-on-change="true" on-change="UpdateData"/>
-					<slider-setting text='Stars' value="minimumStars" bind-value="true" apply-on-change="true" max='13' increment='0.2' formatter='FormatShortFloat' on-change="UpdateData"/>
+					<text text='&lt;color=#DDD>排位' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
+					<dropdown-list-setting text='排位状态' value="rankedState" choices='rankedFilterOptions' bind-value="true" apply-on-change="true" on-change="UpdateData"/>
+					<slider-setting text='星数' value="minimumStars" bind-value="true" apply-on-change="true" max='13' increment='0.2' formatter='FormatShortFloat' on-change="UpdateData"/>
 					<slider-setting text='MERGE_TO_PREV' value="maximumStars" bind-value="true" apply-on-change="true" max='~STAR_FILTER_MAX' increment='0.2' formatter='FormatMaxStarsFloat' on-change="UpdateData"/>
 				</vertical>
 			</vertical>
@@ -37,28 +37,28 @@
 					<text text='&lt;color=#DDD>BeatSaver' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
 					<scroll-view ignore-layout='true' size-delta-x='2' size-delta-y='-2' anchor-min-y='-0.2' anchor-max-y='0.8'>
 						<vertical child-control-height='false' preferred-width='56' vertical-fit='PreferredSize' pad-left='2' pad-right='-2'>
-							<slider-setting text='Min upload date' id='hideOlderThanSlider' value="_hideOlderThan" bind-value="true" apply-on-change="true" min="0" max='2' integer-only='true' formatter='DateTimeToStr' on-change="UpdateData"/>
-							<slider-setting text='Minimum Rating' value="minimumRating" bind-value="true" apply-on-change="true" max='0.9' increment='0.05' formatter='PercentFloat' on-change="UpdateData"/>
-							<slider-setting text='Minimum Votes' value="minimumVotes" bind-value="true" apply-on-change="true" max='100' integer-only='true' on-change="UpdateData"/>
-							<string-setting text='Uploader(s)' value='uploadersString' bind-value='true' apply-on-change='true' formatter='FormatUploaderShortInfo' on-change="UpdateData" hover-hint='You can enter multiple Uploader names, seperated by spaces. If you have an Exclamation mark at the beginning of your input it becomes a blacklist for the given uploaders'/>
-							<dropdown-list-setting text='Map Style' value="mapStyleString" apply-on-change="true" bind-value="true" choices='mapStyles' formatter='FormatBeatSaverTag' on-change="UpdateData"/>
+							<slider-setting text='最早上传日期' id='hideOlderThanSlider' value="_hideOlderThan" bind-value="true" apply-on-change="true" min="0" max='2' integer-only='true' formatter='DateTimeToStr' on-change="UpdateData"/>
+							<slider-setting text='最低评分' value="minimumRating" bind-value="true" apply-on-change="true" max='0.9' increment='0.05' formatter='PercentFloat' on-change="UpdateData"/>
+							<slider-setting text='最少票数' value="minimumVotes" bind-value="true" apply-on-change="true" max='100' integer-only='true' on-change="UpdateData"/>
+							<string-setting text='上传者' value='uploadersString' bind-value='true' apply-on-change='true' formatter='FormatUploaderShortInfo' on-change="UpdateData" hover-hint='可输入多个上传者名字，用空格分隔；以感叹号开头则变成这些上传者的黑名单'/>
+							<dropdown-list-setting text='谱面风格' value="mapStyleString" apply-on-change="true" bind-value="true" choices='mapStyles' formatter='FormatBeatSaverTag' on-change="UpdateData"/>
 							<horizontal child-alignment="MiddleRight" pad-right="-3">
-								<text text="Song Genre" align="MidlineLeft" italics="true"/>
-								<button id='genrePickButton' text="Any" preferred-width="29" on-click="ShowGenrePicker" all-uppercase="false"/>
+								<text text="歌曲类型" align="MidlineLeft" italics="true"/>
+								<button id='genrePickButton' text="任意" preferred-width="29" on-click="ShowGenrePicker" all-uppercase="false"/>
 							</horizontal>
-							<checkbox-setting apply-on-change="true" value="onlyCuratedMaps" text="Curated Maps" on-change="UpdateData"/>
-							<checkbox-setting apply-on-change="true" value="onlyVerifiedMappers" text="Verified Mappers" on-change="UpdateData"/>
+							<checkbox-setting apply-on-change="true" value="onlyCuratedMaps" text="精选谱面" on-change="UpdateData"/>
+							<checkbox-setting apply-on-change="true" value="onlyVerifiedMappers" text="认证谱师" on-change="UpdateData"/>
 						</vertical>
 					</scroll-view>
 				</vertical>
 				<vertical child-control-height='false' bg='panel-top' pad='2' pad-bottom='1' pad-top='1' preferred-width='64'>
-					<text text='&lt;color=#DDD>Characteristic / Difficulty' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
-					<dropdown-list-setting text='Characteristic' value="characteristic" apply-on-change="true" bind-value="true" choices='characteristics' on-change="UpdateData"/>
-					<dropdown-list-setting text='Difficulty' value="difficulty" apply-on-change="true" bind-value="true" choices='difficulties' on-change="UpdateData"/>
+					<text text='&lt;color=#DDD>模式 / 难度' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
+					<dropdown-list-setting text='模式' value="characteristic" apply-on-change="true" bind-value="true" choices='characteristics' formatter='FormatCharacteristic' on-change="UpdateData"/>
+					<dropdown-list-setting text='难度' value="difficulty" apply-on-change="true" bind-value="true" choices='difficulties' formatter='FormatDifficulty' on-change="UpdateData"/>
 				</vertical>
 				<vertical child-control-height='false' bg='panel-top' pad='2' pad-bottom='1' pad-top='1' preferred-width='64'>
-					<text text='&lt;color=#DDD>Mods' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
-					<dropdown-list-setting id='modsRequirementDropdown' text='Requirement' value="mods" apply-on-change="true" bind-value="true" choices='modOptions' on-change="UpdateData"/>
+					<text text='&lt;color=#DDD>Mod' align='Center' underlined='true' bold='true' font-size='3.5' color='#69B' size-delta-y='5'/>
+					<dropdown-list-setting id='modsRequirementDropdown' text='需求' value="mods" apply-on-change="true" bind-value="true" choices='modOptions' formatter='FormatModOption' on-change="UpdateData"/>
 				</vertical>
 			</vertical>
 		</horizontal>
@@ -67,26 +67,26 @@
 	<horizontal>
 		<horizontal preferred-width="65" child-expand-width="false" spacing='2' child-align='MiddleCenter'>
 			<text text="~version" font-size="3" font-color="#CC6E3B" align="Center"/>
-			<clickable-text text='♥ Donate' font-size="4" align="Center" click-event="OpenSponsorModal" on-click="OpenSponsorsModal"/>
+			<clickable-text text='♥ 赞助' font-size="4" align="Center" click-event="OpenSponsorModal" on-click="OpenSponsorsModal"/>
 		</horizontal>
 		<horizontal preferred-width="65">
-			<text id="datasetInfoLabel" font-size="3" font-color="#CCC" text="Loading dataset..." align="Center"/>
+			<text id="datasetInfoLabel" font-size="3" font-color="#CCC" text="正在加载数据集..." align="Center"/>
 		</horizontal>
 	</horizontal>
 
 	<modal hide-event='CloseSponsorModal' show-event='OpenSponsorModal' size-delta-x='80' size-delta-y='88'>
 		<vertical horizontal-fit='Unconstrained' pad='2' pad-top='9'>
 			<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
-				<text text='BetterSongSearch - Sponsors' align='Center'/>
+				<text text='BetterSongSearch - 赞助者' align='Center'/>
 			</horizontal>
-			<text text='Are you enjoying my stuff and want to support me?' align='Center'/>
+			<text text='喜欢我的作品，想支持我吗？' align='Center'/>
 			<horizontal>
-				<primary-button text='Open Website on Desktop' on-click='OpenSponsorsLink'/>
-				<button text='Close' click-event='CloseSponsorModal'/>
+				<primary-button text='在桌面打开网站' on-click='OpenSponsorsLink'/>
+				<button text='关闭' click-event='CloseSponsorModal'/>
 			</horizontal>
-			<text text='Current sponsors' align='Center' underlined='true'/>
+			<text text='当前赞助者' align='Center' underlined='true'/>
 			<vertical horizontal-fit='Unconstrained' vertical-fit='Unconstrained' preferred-height='50'>
-				<text-page id='sponsorsText' text='Loading...'/>
+				<text-page id='sponsorsText' text='加载中...'/>
 			</vertical>
 		</vertical>
 	</modal>

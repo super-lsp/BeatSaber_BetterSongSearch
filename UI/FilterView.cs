@@ -141,10 +141,10 @@ namespace BetterSongSearch.UI {
 			currentFilter.mapGenreString = includedGenres == null ? "" : string.Join(",", includedGenres);
 			currentFilter.mapGenreExcludeString = excludedGenres == null ? "" : string.Join(",", excludedGenres);
 
-			var genrefilter = "Any";
+			var genrefilter = "任意";
 
 			if(includedGenres?.Count > 0 || excludedGenres?.Count > 0)
-				genrefilter = $"{includedGenres?.Count ?? 0} Incl., {excludedGenres?.Count ?? 0} Excl.";
+				genrefilter = $"包含 {includedGenres?.Count ?? 0} 个，排除 {excludedGenres?.Count ?? 0} 个";
 
 			currentFilter.genrePickButton.GetComponentInChildren<CurvedTextMeshPro>().text = genrefilter;
 
@@ -153,7 +153,7 @@ namespace BetterSongSearch.UI {
 
 
 		#region filters
-		static bool requiresScore => (currentFilter.existingScore == (string)FilterOptions.scoreFilterOptions[2]) || SongListController.selectedSortMode == "Worst local score";
+		static bool requiresScore => (currentFilter.existingScore == (string)FilterOptions.scoreFilterOptions[2]) || SongListController.selectedSortMode == "最差本地分数";
 
 		static readonly IReadOnlyDictionary<object, MapMods> funnyMapThing = Enumerable.Range(0, 4)
 			.ToDictionary(x => FilterOptions.modOptions[x + 1], x => (MapMods)(1 << x));
@@ -294,12 +294,12 @@ namespace BetterSongSearch.UI {
 		[UIComponent("sponsorsText")] CurvedTextMeshPro sponsorsText = null;
 		void OpenSponsorsLink() => Process.Start("https://github.com/sponsors/kinsi55");
 		async void OpenSponsorsModal() {
-			sponsorsText.text = "Loading...";
+			sponsorsText.text = "加载中...";
 			var desc = await Task.Run(() => {
 				try {
 					return (new WebClient()).DownloadString("http://kinsi.me/sponsors/bsout.php");
 				} catch { }
-				return "Failed to load";
+				return "加载失败";
 			});
 
 			sponsorsText.text = desc;

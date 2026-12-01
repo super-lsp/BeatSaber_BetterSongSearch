@@ -31,7 +31,7 @@ namespace BetterSongSearch.UI.SplitViews {
 
 		public void Open() {
 			if(IPA.Loader.PluginManager.GetPluginFromId("BeatSaberPlaylistsLib") == null) {
-				resultText.text = "You dont have 'BeatSaberPlaylistsLib' installed which is required to create Playlists. You can get it in ModAssistant.";
+				resultText.text = "你没有安装创建播放列表所需的 'BeatSaberPlaylistsLib'，可以在 ModAssistant 中安装。";
 				parserParams.EmitEvent("ShowResultModal");
 				return;
 			}
@@ -64,7 +64,7 @@ namespace BetterSongSearch.UI.SplitViews {
 			var fName = string.Concat(playlistName.Text.Split(Path.GetInvalidFileNameChars())).Trim();
 
 			if(fName.Length == 0) {
-				ShowResult("Your Playlist name is invalid");
+				ShowResult("播放列表名称无效");
 				return;
 			}
 
@@ -133,8 +133,8 @@ namespace BetterSongSearch.UI.SplitViews {
 
 				ShowResult($"Added <b><color=#CCC>{addedSongs}</color></b> Songs to Playlist <b><color=#CCC>{playlistName.Text}</color></b> (Contains {plist.Count} now)");
 			} catch(Exception ex) {
-				ShowResult($"Playlist failed to Create: More details in log, {ex.GetType().Name}");
-				Plugin.Log.Warn("Failed to create Playlist:");
+				ShowResult($"创建播放列表失败：详情见日志 {ex.GetType().Name}");
+				Plugin.Log.Warn("创建播放列表失败：");
 				Plugin.Log.Warn(ex);
 			}
 		}

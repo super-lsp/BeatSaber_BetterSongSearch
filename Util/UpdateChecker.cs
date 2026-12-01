@@ -48,7 +48,7 @@
 	//						versionTag = vStr,
 	//						versionUrl = x.GetValue("html_url")?.Value<string>() ?? $"https://github.com/{RepoPath}/releases/latest",
 	//						releaseDate = DateTime.Parse(x.GetValue("published_at").Value<string>(), null, System.Globalization.DateTimeStyles.RoundtripKind),
-	//						releaseText = x.GetValue("body")?.Value<string>() ?? "No release notes"
+	//						releaseText = x.GetValue("body")?.Value<string>() ?? "暂无更新说明"
 	//					};
 	//				}
 	//			}

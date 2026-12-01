@@ -26,6 +26,7 @@ namespace BetterSongSearch {
 
 		[OnStart]
 		public void OnApplicationStart() {
+			Util.CjkFontFallback.Init();
 			BeatSaberMarkupLanguage.Util.MainMenuAwaiter.MainMenuInitializing += MainMenuInit;
 		}
 

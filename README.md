@@ -1,39 +1,48 @@
-# Better Song Search
+# Better Song Search（更好搜歌）
 
-Searching, downloading and playing songs, now with 100% less annoying!
+搜索、下载和播放歌曲，现在少 100% 的折磨！
+
+> 本仓库是 Better Song Search 的简体中文汉化版（汉化：super-lsp），基于上游 `0.8.1`（游戏 1.40.x / BSML 1.12.x）。
+> 插件 `id` 保持 `BetterSongSearch` 不变，游戏内显示名为「更好搜歌」；与原版直接替换安装即可。
 
 ---
 
-The Game version(s) specific releases are compatible with are mentioned in the Release title (Its obviously possible latest is not supported assuming its been released recently). If you need the plugin for an older version - Grab an older release that fits 🤯
+各游戏版本的兼容情况写在 Release 标题里（如果最新版刚发布不久，可能还不支持最新游戏版本）。如果你需要旧版游戏对应的插件，下载匹配的旧 Release 即可 🤯
 
-## Install
+## 安装
 
-#### You can always find the latest download in [The Releases](https://github.com/kinsi55/BeatSaber_BetterSongSearch/releases), simply drag the files into the respective folders
+#### 最新下载见 [Releases](https://github.com/kinsi55/BeatSaber_BetterSongSearch/releases)，把文件拖进对应目录即可
 
-### Requirements
+### 依赖
 
-- [SongDetailsCache](https://github.com/kinsi55/BeatSaber_SongDetails/releases/latest) (Available in ModAssistant)
-- BeatSaberMarkupLanguage (Available in ModAssistant)
-- SongCore (Available in ModAssistant)
+- [SongDetailsCache](https://github.com/kinsi55/BeatSaber_SongDetails/releases/latest)（ModAssistant 中可安装）
+- BeatSaberMarkupLanguage（ModAssistant 中可安装）
+- SongCore（ModAssistant 中可安装）
 
-## Features
+## 功能
 
-- Wide variety of [filtering / searching and sorting options](#Screenshots) & the ability to create / load filter presets
-- Absolute banger of a UI that gives you as much information as possible at a single glance
-- Preview of Songs that you havent downloaded yet 😮
-- Uses a locally cached database (Via SongDetailsCache) so all inputs are reflected instantly-ish at the cost of being **unable to find songs which have been uploaded in the last couple of hours**
-- **Accessible while in a Multiplayer lobby!**
-- Button to pick random songs based off your filter settings if you're trying to discover new stuff
-- Download queue / history which is kept until the game is closed
-- Songs can directly be played from the search, no need to manually look for them after downloading
-- If downloads fail for some reason they are retried
+- 丰富的[筛选 / 搜索 / 排序选项](#截图)，支持创建 / 加载筛选预设
+- 一眼就能看到尽可能多信息的超赞 UI
+- 还没下载的歌曲可以直接预览 😮
+- 使用本地缓存的数据库（通过 SongDetailsCache），所有输入几乎即时生效——代价是**最近几小时刚上传的歌曲搜不到**
+- **在多人游戏大厅里也能打开！**
+- 想发现新歌时，可以按当前筛选条件随机抽歌
+- 下载队列 / 下载历史，直到游戏关闭前都会保留
+- 可以直接从搜索结果开始游玩，不用下载后再手动去找
+- 如果下载失败，会自动重试
 
-## Screenshots
+## 截图
 
-Main Screen | Filters | Download History
+主界面 | 筛选 | 下载历史
 :-------------------------:|:-------------------------:|:-------------------------:
-![Main UI](Screenshots/main.jpg) | ![Main UI](Screenshots/filters.jpg)  |  ![Main UI](Screenshots/dlhistory.jpg)
+![主界面](Screenshots/main.jpg) | ![筛选](Screenshots/filters.jpg)  |  ![下载历史](Screenshots/dlhistory.jpg)
 
-## Planned Features
+## 计划中的功能
 
-- Possibly persisting the download history across game restarts? Not sure if really necessary
+- 下载历史或许会持久化到游戏重启之后？还不确定是否有必要
+
+## 汉化说明
+
+- 翻译范围为玩家可见 UI：11 个 BSML 视图（筛选、歌单、下载历史、设置、批量下载、播放列表创建、预设、类型筛选、上传详情等）、C# 动态文案、下拉选项与排序显示名，以及 `manifest.json` 的描述。
+- 游戏内字体：BSML 1.12.x 会移除游戏自带的中日韩 fallback 字体，本汉化内置了代码级中文 fallback（微软雅黑 / 宋体 / 微软正黑），因此单独安装本插件也能正常显示中文。
+- 上游以后更新（如 0.8.2+）需要重新合并文案；汉化验收脚本见工作区 `projects/BetterSongSearch/tools/verify_zh.py`。

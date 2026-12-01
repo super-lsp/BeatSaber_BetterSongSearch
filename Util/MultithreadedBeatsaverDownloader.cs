@@ -75,8 +75,8 @@ namespace BetterSongSearch.Util {
 				resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, token);
 				Plugin.Log.Debug(string.Format("[{0}-{1}] Opened connection: {2}", start, start + length, resp.StatusCode));
 
-				if((int)resp.StatusCode == 429 || resp.ReasonPhrase == "Too Many Requests")
-					throw new Exception("Ratelimited, retry later");
+				if((int)resp.StatusCode == 429 || resp.ReasonPhrase == "请求过多")
+					throw new Exception("被限流，请稍后重试");
 
 				if(resp.StatusCode != HttpStatusCode.OK && resp.StatusCode != HttpStatusCode.PartialContent)
 					throw new Exception($"Unexpected HTTP response: {resp.StatusCode} {resp.ReasonPhrase}");
@@ -84,7 +84,7 @@ namespace BetterSongSearch.Util {
 				int len = (int)(resp.Content.Headers.ContentLength ?? 0);
 
 				if(len == 0)
-					throw new Exception("Response has no length");
+					throw new Exception("响应缺少长度信息");
 
 				int end = len + start;
 
@@ -144,7 +144,7 @@ namespace BetterSongSearch.Util {
 						Plugin.Log.Debug(string.Format("[{0}-{1}] Downloaded {2} bytes ({3} left)", start, start + length, pos, end - pos));
 
 						if(pos != end)
-							throw new Exception("Response was incomplete");
+							throw new Exception("响应不完整");
 					} catch(Exception ex) {
 						cleanup(ex);
 					}
@@ -188,13 +188,13 @@ namespace BetterSongSearch.Util {
 						offs += bytesPerConnection;
 					}
 
-					Plugin.Log.Debug("Waiting for all connections to open...");
+					Plugin.Log.Debug("等待所有连接建立...");
 					// Wait for all connections to open
 					await Task.WhenAll(connectingRequests);
 					initialDl = initialDl.Concat(connectingRequests.Select(x => x.Result));
 				}
 
-				Plugin.Log.Debug("Waiting for all chunks to download...");
+				Plugin.Log.Debug("等待所有分块下载完成...");
 				// Now that all connections exist wait for them to finish downloading their chunk
 				await Task.WhenAll(initialDl);
 
