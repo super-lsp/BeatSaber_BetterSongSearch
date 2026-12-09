@@ -137,10 +137,10 @@ index 314b660..7808ad8 100644
  		}
  
 diff --git a/README.md b/README.md
-index 22a2bf7..5e5379f 100644
+index 22a2bf7..d666900 100644
 --- a/README.md
 +++ b/README.md
-@@ -1,39 +1,65 @@
+@@ -1,39 +1,69 @@
 -# Better Song Search
 +﻿# Better Song Search（更好搜歌）
  
@@ -222,7 +222,11 @@ index 22a2bf7..5e5379f 100644
 +    行分隔符 U+2028 / 段分隔符 U+2029 等不可见字符，TextMeshPro 按换行/回车重绘，导致文字叠加。
 +  - 修复：新增 `Util/SongTextSanitizer`，统一清理控制字符、Format 字符、行/段分隔符并合并空白；
 +    应用于搜索列表标题/谱师、已选歌曲作者/歌名、下载历史歌曲名。
-+  - 下载见 Release `v0.8.1-zh` 的最新附件（sha256 前缀 `6bd4c15c`）。
++  - 下载见 Release `v0.8.1-zh` 的最新附件（sha256 前缀 `8d81779d`）。
++- **2026-12-09**：修复「上传详情」弹窗里「模式」行过长时超出框。
++  - 原因：模式列表放在左侧 25 宽的窄列中，特性和数量较多时文本宽度超过列宽，向弹窗左右溢出。
++  - 修复：模式名缩写（Standard→Std、OneSaber→One、NoArrows→NA、Lawless→Law）、最多 28 字符并省略号、
++    字号 2.6、单行 Ellipsis；实测 5 种模式显示 `5xStd, 5xOne, 5xNA, 5xLaw`，不再溢出。
  
 -## Planned Features
 +## 汉化说明
@@ -894,6 +898,45 @@ index ddb6266..518cd1d 100644
  	</vertical>
  </modal>
 \ No newline at end of file
+diff --git a/UI/Views/SplitViews/UploadDetails.cs b/UI/Views/SplitViews/UploadDetails.cs
+index 74409ca..810cb96 100644
+--- a/UI/Views/SplitViews/UploadDetails.cs
++++ b/UI/Views/SplitViews/UploadDetails.cs
+@@ -17,8 +17,33 @@ namespace BetterSongSearch.UI.SplitViews {
+ 		//[UIComponent("selectedDownloadCount")] TextMeshProUGUI selectedDownloadCount = null;
+ 		[UIComponent("songDetailsLoading")] readonly ImageView songDetailsLoading = null;
+ 
++		static string AbbreviateCharacteristic(object characteristic) => characteristic.ToString() switch {
++			"Standard" => "Std",
++			"OneSaber" => "One",
++			"NoArrows" => "NA",
++			"Lawless" => "Law",
++			"Lightshow" => "LS",
++			"360Degree" => "360",
++			"90Degree" => "90",
++			"Legacy" => "Leg",
++			"Heavy" => "Hvy",
++			_ => characteristic.ToString(),
++		};
++
+ 		public async void Populate(SongSearchSong selectedSong) {
+-			selectedCharacteristics.text = String.Join(", ", selectedSong.detailsSong.difficulties.GroupBy(x => x.characteristic).Select(x => $"{x.Count()}x {x.Key}"));
++			var modes = String.Join(", ", selectedSong.detailsSong.difficulties
++				.GroupBy(x => x.characteristic)
++				.Select(x => $"{x.Count()}x{AbbreviateCharacteristic(x.Key)}"));
++
++			// 模式行在左侧窄列里，过长会溢出框：限制长度并用省略号，同时缩小字号
++			const int kMaxModeChars = 28;
++			if(modes.Length > kMaxModeChars)
++				modes = modes.Substring(0, kMaxModeChars - 1) + "…";
++
++			selectedCharacteristics.text = modes;
++			selectedCharacteristics.fontSize = 2.6f;
++			selectedCharacteristics.enableWordWrapping = false;
++			selectedCharacteristics.overflowMode = TextOverflowModes.Ellipsis;
+ 			selectedSongKey.text = selectedSong.detailsSong.key;
+ 			//selectedDownloadCount.text = selectedSong.detailsSong.downloadCount.ToString("N0");
+ 			selectedRating.text = selectedSong.detailsSong.rating.ToString("0.0%");
 diff --git a/Util/CjkFontFallback.cs b/Util/CjkFontFallback.cs
 new file mode 100644
 index 0000000..d66e85a
