@@ -1,107 +1,8 @@
---- a/Plugin.cs
-+++ b/Plugin.cs
-@@ -26,6 +26,7 @@
- 
- 		[OnStart]
- 		public void OnApplicationStart() {
-+			Util.CjkFontFallback.Init();
- 			BeatSaberMarkupLanguage.Util.MainMenuAwaiter.MainMenuInitializing += MainMenuInit;
- 		}
- 
---- a/README.md
-+++ b/README.md
-@@ -1,39 +1,48 @@
--# Better Song Search
-+# Better Song Search（更好搜歌）
- 
--Searching, downloading and playing songs, now with 100% less annoying!
-+搜索、下载和播放歌曲，现在少 100% 的折磨！
-+
-+> 本仓库是 Better Song Search 的简体中文汉化版（汉化：super-lsp），基于上游 `0.8.1`（游戏 1.40.x / BSML 1.12.x）。
-+> 插件 `id` 保持 `BetterSongSearch` 不变，游戏内显示名为「更好搜歌」；与原版直接替换安装即可。
- 
- ---
- 
--The Game version(s) specific releases are compatible with are mentioned in the Release title (Its obviously possible latest is not supported assuming its been released recently). If you need the plugin for an older version - Grab an older release that fits 🤯
-+各游戏版本的兼容情况写在 Release 标题里（如果最新版刚发布不久，可能还不支持最新游戏版本）。如果你需要旧版游戏对应的插件，下载匹配的旧 Release 即可 🤯
- 
--## Install
-+## 安装
- 
--#### You can always find the latest download in [The Releases](https://github.com/kinsi55/BeatSaber_BetterSongSearch/releases), simply drag the files into the respective folders
-+#### 最新下载见 [Releases](https://github.com/kinsi55/BeatSaber_BetterSongSearch/releases)，把文件拖进对应目录即可
- 
--### Requirements
-+### 依赖
- 
--- [SongDetailsCache](https://github.com/kinsi55/BeatSaber_SongDetails/releases/latest) (Available in ModAssistant)
--- BeatSaberMarkupLanguage (Available in ModAssistant)
--- SongCore (Available in ModAssistant)
-+- [SongDetailsCache](https://github.com/kinsi55/BeatSaber_SongDetails/releases/latest)（ModAssistant 中可安装）
-+- BeatSaberMarkupLanguage（ModAssistant 中可安装）
-+- SongCore（ModAssistant 中可安装）
- 
--## Features
-+## 功能
- 
--- Wide variety of [filtering / searching and sorting options](#Screenshots) & the ability to create / load filter presets
--- Absolute banger of a UI that gives you as much information as possible at a single glance
--- Preview of Songs that you havent downloaded yet 😮
--- Uses a locally cached database (Via SongDetailsCache) so all inputs are reflected instantly-ish at the cost of being **unable to find songs which have been uploaded in the last couple of hours**
--- **Accessible while in a Multiplayer lobby!**
--- Button to pick random songs based off your filter settings if you're trying to discover new stuff
--- Download queue / history which is kept until the game is closed
--- Songs can directly be played from the search, no need to manually look for them after downloading
--- If downloads fail for some reason they are retried
-+- 丰富的[筛选 / 搜索 / 排序选项](#截图)，支持创建 / 加载筛选预设
-+- 一眼就能看到尽可能多信息的超赞 UI
-+- 还没下载的歌曲可以直接预览 😮
-+- 使用本地缓存的数据库（通过 SongDetailsCache），所有输入几乎即时生效——代价是**最近几小时刚上传的歌曲搜不到**
-+- **在多人游戏大厅里也能打开！**
-+- 想发现新歌时，可以按当前筛选条件随机抽歌
-+- 下载队列 / 下载历史，直到游戏关闭前都会保留
-+- 可以直接从搜索结果开始游玩，不用下载后再手动去找
-+- 如果下载失败，会自动重试
- 
--## Screenshots
-+## 截图
- 
--Main Screen | Filters | Download History
-+主界面 | 筛选 | 下载历史
- :-------------------------:|:-------------------------:|:-------------------------:
--![Main UI](Screenshots/main.jpg) | ![Main UI](Screenshots/filters.jpg)  |  ![Main UI](Screenshots/dlhistory.jpg)
-+![主界面](Screenshots/main.jpg) | ![筛选](Screenshots/filters.jpg)  |  ![下载历史](Screenshots/dlhistory.jpg)
- 
--## Planned Features
-+## 计划中的功能
- 
--- Possibly persisting the download history across game restarts? Not sure if really necessary
-+- 下载历史或许会持久化到游戏重启之后？还不确定是否有必要
-+
-+## 汉化说明
-+
-+- 翻译范围为玩家可见 UI：11 个 BSML 视图（筛选、歌单、下载历史、设置、批量下载、播放列表创建、预设、类型筛选、上传详情等）、C# 动态文案、下拉选项与排序显示名，以及 `manifest.json` 的描述。
-+- 游戏内字体：BSML 1.12.x 会移除游戏自带的中日韩 fallback 字体，本汉化内置了代码级中文 fallback（微软雅黑 / 宋体 / 微软正黑），因此单独安装本插件也能正常显示中文。
-+- 上游以后更新（如 0.8.2+）需要重新合并文案；汉化验收脚本见工作区 `projects/BetterSongSearch/tools/verify_zh.py`。
---- a/manifest.json
-+++ b/manifest.json
-@@ -1,10 +1,10 @@
- {
-     "id": "BetterSongSearch",
--    "name": "BetterSongSearch",
-+    "name": "更好搜歌",
-     "author": "Kinsi55",
-     "version": "0.8.1",
--    "description": "Search and download songs with a lot of filtering and sorting options and without frustration!",
--    "gameVersion": "1.38.0",
-+    "description": "带大量筛选与排序选项、告别折磨地搜索和下载歌曲！",
-+    "gameVersion": "1.40.0",
-     "dependsOn": {
-         "BSIPA": "^4.3.5",
-         "BeatSaberMarkupLanguage": "^1.12.0",
+diff --git a/Configuration/FilterPresets.cs b/Configuration/FilterPresets.cs
+index 94b5aec..0825238 100644
 --- a/Configuration/FilterPresets.cs
 +++ b/Configuration/FilterPresets.cs
-@@ -159,36 +159,99 @@
+@@ -159,30 +159,39 @@ namespace BetterSongSearch.Configuration {
  
  		[UIValue("difficulties")] public static readonly List<object> difficulties = Enum.GetNames(typeof(MapDifficulty)).Prepend("Any").ToList<object>();
  		[UIValue("characteristics")] public static readonly List<object> characteristics = Enum.GetNames(typeof(MapCharacteristic)).Prepend("Any").ToList<object>();
@@ -133,13 +34,11 @@
  
  			if(d == "")
 -				return "Show all";
--
--			return $"{(uploadersBlacklist ? "Hiding" : "Show only")} <color=#CCC>{uploaders.Count}</color> uploader{(uploaders.Count == 1 ? "" : "s")}";
--		}
 +				return "显示全部";
-+
+ 
+-			return $"{(uploadersBlacklist ? "Hiding" : "Show only")} <color=#CCC>{uploaders.Count}</color> uploader{(uploaders.Count == 1 ? "" : "s")}";
 +			return $"{(uploadersBlacklist ? "隐藏" : "仅显示")} <color=#CCC>{uploaders.Count}</color> 个上传者";
-+		}
+ 		}
 +		static readonly Dictionary<string, string> zhTagNames = new Dictionary<string, string> {
 +			{ "Any", "任意" }, { "accuracy", "精准" }, { "balanced", "均衡" },
 +			{ "challenge", "挑战" }, { "dance", "舞蹈" }, { "fitness", "健身" },
@@ -153,10 +52,10 @@
  			if(SongDetailsCache.BeatSaverTagsMap.map.TryGetValue(beatsaverTag, out var mappedTag))
  				return mappedTag;
  
- 			return beatsaverTag;
+@@ -190,6 +199,60 @@ namespace BetterSongSearch.Configuration {
  		}
  		#endregion
-+
+ 
 +		/// <summary>把旧版（英文下拉选项）保存的预置值迁移为中文，避免过滤条件错乱。</summary>
 +		internal void MigrateLegacyFilterValues() {
 +			var legacy = new Dictionary<string, string> {
@@ -210,10 +109,11 @@
 +			"Cinema" => "Cinema 运镜",
 +			_ => value?.ToString(),
 +		};
- 
++
  		public FilterOptions Clone() => (FilterOptions)MemberwiseClone();
  
-@@ -209,7 +272,9 @@
+ 		public string Serialize(Formatting formatting = Formatting.Indented) => JsonConvert.SerializeObject(this, formatting);
+@@ -209,7 +272,9 @@ namespace BetterSongSearch.Configuration {
  
  			foreach(var preset in Directory.GetFiles(ConfigUtil.PresetDir, "*.json")) {
  				try {
@@ -224,9 +124,170 @@
  				} catch(Exception ex) {
  					Plugin.Log.Warn($"Failed to load Filter preset {Path.GetFileName(preset)}");
  					Plugin.Log.Error(ex);
+diff --git a/Plugin.cs b/Plugin.cs
+index 314b660..7808ad8 100644
+--- a/Plugin.cs
++++ b/Plugin.cs
+@@ -26,6 +26,7 @@ namespace BetterSongSearch {
+ 
+ 		[OnStart]
+ 		public void OnApplicationStart() {
++			Util.CjkFontFallback.Init();
+ 			BeatSaberMarkupLanguage.Util.MainMenuAwaiter.MainMenuInitializing += MainMenuInit;
+ 		}
+ 
+diff --git a/README.md b/README.md
+index 22a2bf7..5e5379f 100644
+--- a/README.md
++++ b/README.md
+@@ -1,39 +1,65 @@
+-# Better Song Search
++﻿# Better Song Search（更好搜歌）
+ 
+-Searching, downloading and playing songs, now with 100% less annoying!
++搜索、下载和播放歌曲，现在少 100% 的折磨！
++
++> 本仓库是 Better Song Search 的简体中文汉化版（汉化：super-lsp），基于上游 `0.8.1`（游戏 1.40.x / BSML 1.12.x）。
++> 插件 `id` 保持 `BetterSongSearch` 不变，游戏内显示名为「更好搜歌」；与原版直接替换安装即可。
+ 
+ ---
+ 
+-The Game version(s) specific releases are compatible with are mentioned in the Release title (Its obviously possible latest is not supported assuming its been released recently). If you need the plugin for an older version - Grab an older release that fits 🤯
++本汉化基于上游 `0.8.1`（游戏 1.40.x）。如果你需要其他游戏版本的插件，可到[上游 Releases](https://github.com/kinsi55/BeatSaber_BetterSongSearch/releases)下载原版。
++
++## 安装
++
++#### 汉化版下载见 [本仓库 Releases](https://github.com/super-lsp/BeatSaber_BetterSongSearch/releases)，把文件拖进对应目录即可
++
++### 依赖
++
++- [SongDetailsCache](https://github.com/kinsi55/BeatSaber_SongDetails/releases/latest)（ModAssistant 中可安装）
++- BeatSaberMarkupLanguage（ModAssistant 中可安装）
++- SongCore（ModAssistant 中可安装）
++
++## 功能
++
++- 丰富的[筛选 / 搜索 / 排序选项](#截图)，支持创建 / 加载筛选预设
++- 一眼就能看到尽可能多信息的超赞 UI
++- 还没下载的歌曲可以直接预览 😮
++- 使用本地缓存的数据库（通过 SongDetailsCache），所有输入几乎即时生效——代价是**最近几小时刚上传的歌曲搜不到**
++- **在多人游戏大厅里也能打开！**
++- 想发现新歌时，可以按当前筛选条件随机抽歌
++- 下载队列 / 下载历史，直到游戏关闭前都会保留
++- 可以直接从搜索结果开始游玩，不用下载后再手动去找
++- 如果下载失败，会自动重试
++
++## 截图
+ 
+-## Install
++![汉化后界面](Screenshots/zh-overview.png)
+ 
+-#### You can always find the latest download in [The Releases](https://github.com/kinsi55/BeatSaber_BetterSongSearch/releases), simply drag the files into the respective folders
++> 本汉化版实机画面：筛选面板与歌曲列表均已汉化（含修复后的标签布局）。
+ 
+-### Requirements
++## 计划中的功能
+ 
+-- [SongDetailsCache](https://github.com/kinsi55/BeatSaber_SongDetails/releases/latest) (Available in ModAssistant)
+-- BeatSaberMarkupLanguage (Available in ModAssistant)
+-- SongCore (Available in ModAssistant)
++- 下载历史或许会持久化到游戏重启之后？还不确定是否有必要
+ 
+-## Features
++## 下载与文档
+ 
+-- Wide variety of [filtering / searching and sorting options](#Screenshots) & the ability to create / load filter presets
+-- Absolute banger of a UI that gives you as much information as possible at a single glance
+-- Preview of Songs that you havent downloaded yet 😮
+-- Uses a locally cached database (Via SongDetailsCache) so all inputs are reflected instantly-ish at the cost of being **unable to find songs which have been uploaded in the last couple of hours**
+-- **Accessible while in a Multiplayer lobby!**
+-- Button to pick random songs based off your filter settings if you're trying to discover new stuff
+-- Download queue / history which is kept until the game is closed
+-- Songs can directly be played from the search, no need to manually look for them after downloading
+-- If downloads fail for some reason they are retried
++- 汉化版 DLL / zip：见本仓库 Releases（`v0.8.1-zh`）或 `dist/` 目录
++- 安装说明：[docs/安装说明.md](docs/安装说明.md)
++- 汉化实现说明：[docs/汉化说明.md](docs/汉化说明.md)
++- 术语表：[docs/术语表.md](docs/术语表.md)
++- 交付证明（红绿测试/产物哈希/实机截图）：[docs/交付证明.md](docs/交付证明.md)
+ 
+-## Screenshots
++## 更新记录
+ 
+-Main Screen | Filters | Download History
+-:-------------------------:|:-------------------------:|:-------------------------:
+-![Main UI](Screenshots/main.jpg) | ![Main UI](Screenshots/filters.jpg)  |  ![Main UI](Screenshots/dlhistory.jpg)
++- **2026-12-09**：修复搜索列表个别歌名重叠/叠字问题。
++  - 原因：BeatSaver/SongDetailsCache 中部分曲目的作者名、歌名含 `\r`、零宽空格、方向标记、BOM、
++    行分隔符 U+2028 / 段分隔符 U+2029 等不可见字符，TextMeshPro 按换行/回车重绘，导致文字叠加。
++  - 修复：新增 `Util/SongTextSanitizer`，统一清理控制字符、Format 字符、行/段分隔符并合并空白；
++    应用于搜索列表标题/谱师、已选歌曲作者/歌名、下载历史歌曲名。
++  - 下载见 Release `v0.8.1-zh` 的最新附件（sha256 前缀 `6bd4c15c`）。
+ 
+-## Planned Features
++## 汉化说明
+ 
+-- Possibly persisting the download history across game restarts? Not sure if really necessary
++- 翻译范围为玩家可见 UI：11 个 BSML 视图（筛选、歌单、下载历史、设置、批量下载、播放列表创建、预设、类型筛选、上传详情等）、C# 动态文案、下拉选项与排序显示名，以及 `manifest.json` 的描述。
++- 游戏内字体：BSML 1.12.x 会移除游戏自带的中日韩 fallback 字体，本汉化内置了代码级中文 fallback（微软雅黑 / 宋体 / 微软正黑），因此单独安装本插件也能正常显示中文。
++- 上游以后更新（如 0.8.2+）需要重新合并文案；汉化验收脚本见工作区 `projects/BetterSongSearch/tools/verify_zh.py`。
+diff --git a/UI/CustomLists/DownloadList.cs b/UI/CustomLists/DownloadList.cs
+index c6e2a15..af21493 100644
+--- a/UI/CustomLists/DownloadList.cs
++++ b/UI/CustomLists/DownloadList.cs
+@@ -3,6 +3,7 @@ using BeatSaberMarkupLanguage.Attributes;
+ using HMUI;
+ using System.Reflection;
+ using TMPro;
++using BetterSongSearch.Util;
+ using UnityEngine;
+ using static BetterSongSearch.UI.DownloadHistoryView;
+ using static BetterSongSearch.UI.DownloadHistoryView.DownloadHistoryEntry;
+@@ -37,7 +38,7 @@ namespace BetterSongSearch.UI.CustomLists {
+ 		DownloadHistoryEntry entry = null;
+ 
+ 		public CustomDownloadListTableCell PopulateWithSongData(DownloadHistoryEntry entry) {
+-			songName.text = entry.songName;
++			songName.text = SongTextSanitizer.Clean(entry.songName);
+ 			levelAuthorName.text = entry.levelAuthorName;
+ 			statusLabel.text = entry.statusMessage;
+ 			this.entry = entry;
+diff --git a/UI/CustomLists/SongList.cs b/UI/CustomLists/SongList.cs
+index d438a2e..c4d2cee 100644
+--- a/UI/CustomLists/SongList.cs
++++ b/UI/CustomLists/SongList.cs
+@@ -49,7 +49,7 @@ namespace BetterSongSearch.UI.CustomLists {
+ 		public CustomSongListTableCell PopulateWithSongData(SongSearchSong song) {
+ 			var isCurated = (song.detailsSong.uploadFlags & SongDetailsCache.Structs.UploadFlags.Curated) != 0;
+ 
+-			fullFormattedSongName.text = song.fullFormattedSongName.Replace("\n", " ");
++			fullFormattedSongName.text = SongTextSanitizer.Clean(song.fullFormattedSongName);
+ 			fullFormattedSongName.color = song.CheckIsDownloaded() ? Color.gray : isCurated ? verifiedSongColor : Color.white;
+ 
+ 			uploadDateFormatted.text = song.uploadDateFormatted;
+@@ -57,7 +57,7 @@ namespace BetterSongSearch.UI.CustomLists {
+ 			var isVerified = (song.detailsSong.uploadFlags & SongDetailsCache.Structs.UploadFlags.VerifiedUploader) != 0;
+ 
+ 			levelAuthorName.color = isVerified ? verifiedUploaderColor : normalUploaderColor;
+-			levelAuthorName.text = song.detailsSong.levelAuthorName;
++			levelAuthorName.text = SongTextSanitizer.Clean(song.detailsSong.levelAuthorName);
+ 			songLengthAndRating.text = song.songLengthAndRating;
+ 
+ 
+@@ -73,7 +73,7 @@ namespace BetterSongSearch.UI.CustomLists {
+ 					continue;
+ 
+ 				if(diffsLeft != 1 && i == diffs.Length - 1) {
+-					diffs[i].text = $"<color=#0AD>+{diffsLeft} More";
++					diffs[i].text = $"<color=#0AD>+{diffsLeft} 更多";
+ 				} else {
+ 					sortedDiffs.MoveNext();
+ 					diffs[i].text = sortedDiffs.Current.formattedDiffDisplay;
+diff --git a/UI/DownloadHistoryView.cs b/UI/DownloadHistoryView.cs
+index 39cdc67..f4a1e3e 100644
 --- a/UI/DownloadHistoryView.cs
 +++ b/UI/DownloadHistoryView.cs
-@@ -110,17 +110,17 @@
+@@ -110,17 +110,17 @@ namespace BetterSongSearch.UI {
  				firstEntry.status = DownloadHistoryEntry.DownloadStatus.Downloaded;
  				firstEntry.statusDetails = "";
  			} catch(FileNotFoundException) {
@@ -248,9 +309,11 @@
  			}
  			firstEntry.downloadProgress = 1f;
  
+diff --git a/UI/FilterView.cs b/UI/FilterView.cs
+index ba153b1..b747e91 100644
 --- a/UI/FilterView.cs
 +++ b/UI/FilterView.cs
-@@ -141,10 +141,10 @@
+@@ -141,10 +141,10 @@ namespace BetterSongSearch.UI {
  			currentFilter.mapGenreString = includedGenres == null ? "" : string.Join(",", includedGenres);
  			currentFilter.mapGenreExcludeString = excludedGenres == null ? "" : string.Join(",", excludedGenres);
  
@@ -263,7 +326,7 @@
  
  			currentFilter.genrePickButton.GetComponentInChildren<CurvedTextMeshPro>().text = genrefilter;
  
-@@ -153,7 +153,7 @@
+@@ -153,7 +153,7 @@ namespace BetterSongSearch.UI {
  
  
  		#region filters
@@ -272,7 +335,7 @@
  
  		static readonly IReadOnlyDictionary<object, MapMods> funnyMapThing = Enumerable.Range(0, 4)
  			.ToDictionary(x => FilterOptions.modOptions[x + 1], x => (MapMods)(1 << x));
-@@ -294,12 +294,12 @@
+@@ -294,12 +294,12 @@ namespace BetterSongSearch.UI {
  		[UIComponent("sponsorsText")] CurvedTextMeshPro sponsorsText = null;
  		void OpenSponsorsLink() => Process.Start("https://github.com/sponsors/kinsi55");
  		async void OpenSponsorsModal() {
@@ -287,9 +350,11 @@
  			});
  
  			sponsorsText.text = desc;
+diff --git a/UI/Manager.cs b/UI/Manager.cs
+index 8e8520b..2a76a31 100644
 --- a/UI/Manager.cs
 +++ b/UI/Manager.cs
-@@ -7,7 +7,7 @@
+@@ -7,7 +7,7 @@ using UnityEngine.UI;
  namespace BetterSongSearch.UI {
  	static class Manager {
  		public static void Init() {
@@ -298,9 +363,26 @@
  		}
  
  		internal static FlowCoordinator _parentFlow { get; private set; }
+diff --git a/UI/SelectedSongView.cs b/UI/SelectedSongView.cs
+index b688b4c..78becfe 100644
+--- a/UI/SelectedSongView.cs
++++ b/UI/SelectedSongView.cs
+@@ -72,8 +72,8 @@ namespace BetterSongSearch.UI {
+ 			//TODO: Mabye disable download button when song is already queued
+ 			SetIsDownloaded(song.CheckIsDownloaded(), song.CheckIsDownloadable());
+ 
+-			selectedSongAuthor.text = song.detailsSong.songAuthorName;
+-			selectedSongName.text = song.detailsSong.songName;
++			selectedSongAuthor.text = SongTextSanitizer.Clean(song.detailsSong.songAuthorName);
++			selectedSongName.text = SongTextSanitizer.Clean(song.detailsSong.songName);
+ 
+ 			detailActionsHideUntilSongsAvailable.gameObject.SetActive(true);
+ 
+diff --git a/UI/SongListController.cs b/UI/SongListController.cs
+index afd8508..cf86799 100644
 --- a/UI/SongListController.cs
 +++ b/UI/SongListController.cs
-@@ -26,6 +26,18 @@
+@@ -26,6 +26,18 @@ namespace BetterSongSearch.UI {
  		[UIParams] readonly BSMLParserParams parserParams = null;
  
  		public void ShowCloseConfirmation() => parserParams.EmitEvent("downloadCancelConfirm");
@@ -319,7 +401,7 @@
  		[UIAction("ForcedUIClose")] void ForcedUIClose() => BSSFlowCoordinator.ConfirmCancelCallback(true);
  		[UIAction("ForcedUICloseCancel")] void ForcedUICloseCancel() => BSSFlowCoordinator.ConfirmCancelCallback(false);
  
-@@ -72,9 +84,9 @@
+@@ -72,9 +84,9 @@ namespace BetterSongSearch.UI {
  				songList.ReloadData();
  
  				if(BSSFlowCoordinator.songsList.Length == filteredSongsList.Count) {
@@ -331,31 +413,24 @@
  				}
  
  				if(selectedSongView.selectedSong == null) {
---- a/UI/CustomLists/SongList.cs
-+++ b/UI/CustomLists/SongList.cs
-@@ -73,7 +73,7 @@
- 					continue;
- 
- 				if(diffsLeft != 1 && i == diffs.Length - 1) {
--					diffs[i].text = $"<color=#0AD>+{diffsLeft} More";
-+					diffs[i].text = $"<color=#0AD>+{diffsLeft} 更多";
- 				} else {
- 					sortedDiffs.MoveNext();
- 					diffs[i].text = sortedDiffs.Current.formattedDiffDisplay;
+diff --git a/UI/Views/DownloadHistory.bsml b/UI/Views/DownloadHistory.bsml
+index d6d08e5..7165a62 100644
 --- a/UI/Views/DownloadHistory.bsml
 +++ b/UI/Views/DownloadHistory.bsml
 @@ -1,6 +1,6 @@
- <vertical anchor-pos-x="-18" child-control-height="false" xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ ﻿<vertical anchor-pos-x="-18" child-control-height="false" xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
  	<horizontal bg='panel-top-gradient'>
 -		<text text='DOWNLOAD HISTORY' align='Center' italics='true'/>
 +		<text text='下载历史' align='Center' italics='true'/>
  	</horizontal>
  	<horizontal preferred-height='72' pad-top='5' pad-bottom='2' preferred-width='80'>
  		<vertical preferred-width='70'>
+diff --git a/UI/Views/FilterView.bsml b/UI/Views/FilterView.bsml
+index 6e5a46a..11922c3 100644
 --- a/UI/Views/FilterView.bsml
 +++ b/UI/Views/FilterView.bsml
 @@ -1,64 +1,64 @@
- <vertical preferred-width="130" anchor-min-y="1" child-control-height="false" xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ ﻿<vertical preferred-width="130" anchor-min-y="1" child-control-height="false" xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
  	<horizontal bg='panel-top-gradient' id='filterbarContainer' child-align='MiddleRight' child-control-width='false'>
  		<horizontal ignore-layout='true' pad-top='1'>
 -			<text text='FILTERS' align='Center' font-size='7' italics='true'/>
@@ -483,10 +558,12 @@
  			</vertical>
  		</vertical>
  	</modal>
+diff --git a/UI/Views/SongList.bsml b/UI/Views/SongList.bsml
+index 22fb729..7d96f42 100644
 --- a/UI/Views/SongList.bsml
 +++ b/UI/Views/SongList.bsml
 @@ -1,12 +1,12 @@
- <vertical preferred-width='120' anchor-pos-x="2" xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ ﻿<vertical preferred-width='120' anchor-pos-x="2" xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
  	<horizontal id='filterContainer' preferred-height='10' child-control-width='false' child-expand-width='false' pad-left='1'>
 -		<button on-click='SelectRandom' text='Random' preferred-height='8'/>
 -		<button event-click='ShowMoreModal' text='More🔽' preferred-height='8'/>
@@ -558,6 +635,8 @@
  			</horizontal>
  		</vertical>
  	</modal>
+diff --git a/UI/Views/SplitViews/GenrePicker.bsml b/UI/Views/SplitViews/GenrePicker.bsml
+index 5283c16..5620579 100644
 --- a/UI/Views/SplitViews/GenrePicker.bsml
 +++ b/UI/Views/SplitViews/GenrePicker.bsml
 @@ -2,7 +2,7 @@
@@ -591,10 +670,12 @@
  			</horizontal>
  		</vertical>
  	</modal>
+diff --git a/UI/Views/SplitViews/MultiDl.bsml b/UI/Views/SplitViews/MultiDl.bsml
+index 3d75c24..a602d1b 100644
 --- a/UI/Views/SplitViews/MultiDl.bsml
 +++ b/UI/Views/SplitViews/MultiDl.bsml
 @@ -1,16 +1,16 @@
- <modal clickerino-offerino-closerino='true' show-event='ShowModal' hide-event='CloseModal' size-delta-x='80' size-delta-y='55' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ ﻿<modal clickerino-offerino-closerino='true' show-event='ShowModal' hide-event='CloseModal' size-delta-x='80' size-delta-y='55' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
  	<vertical horizontal-fit='Unconstrained' pad='4' pad-top='9'>
  		<horizontal bg='panel-top-gradient'  ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
 -			<text text='BetterSongSearch - Batch Download' align='Center'/>
@@ -615,7 +696,11 @@
 +			<button text='取消' click-event='CloseModal'/>
  		</horizontal>
  	</vertical>
- </modal>--- a/UI/Views/SplitViews/PlaylistCreation.bsml
+ </modal>
+\ No newline at end of file
+diff --git a/UI/Views/SplitViews/PlaylistCreation.bsml b/UI/Views/SplitViews/PlaylistCreation.bsml
+index 912d733..6448892 100644
+--- a/UI/Views/SplitViews/PlaylistCreation.bsml
 +++ b/UI/Views/SplitViews/PlaylistCreation.bsml
 @@ -2,18 +2,18 @@
  	<modal clickerino-offerino-closerino='true' show-event='ShowModal' hide-event='CloseModal' size-delta-x='90' size-delta-y='80'>
@@ -659,9 +744,13 @@
 +			<primary-button text='确定' click-event='CloseResultModal'/>
  		</vertical>
  	</modal>
- </bg>--- a/UI/Views/SplitViews/PlaylistCreation.cs
+ </bg>
+\ No newline at end of file
+diff --git a/UI/Views/SplitViews/PlaylistCreation.cs b/UI/Views/SplitViews/PlaylistCreation.cs
+index 816b016..6760052 100644
+--- a/UI/Views/SplitViews/PlaylistCreation.cs
 +++ b/UI/Views/SplitViews/PlaylistCreation.cs
-@@ -31,7 +31,7 @@
+@@ -31,7 +31,7 @@ namespace BetterSongSearch.UI.SplitViews {
  
  		public void Open() {
  			if(IPA.Loader.PluginManager.GetPluginFromId("BeatSaberPlaylistsLib") == null) {
@@ -670,7 +759,7 @@
  				parserParams.EmitEvent("ShowResultModal");
  				return;
  			}
-@@ -64,7 +64,7 @@
+@@ -64,7 +64,7 @@ namespace BetterSongSearch.UI.SplitViews {
  			var fName = string.Concat(playlistName.Text.Split(Path.GetInvalidFileNameChars())).Trim();
  
  			if(fName.Length == 0) {
@@ -679,7 +768,7 @@
  				return;
  			}
  
-@@ -133,8 +133,8 @@
+@@ -133,8 +133,8 @@ namespace BetterSongSearch.UI.SplitViews {
  
  				ShowResult($"Added <b><color=#CCC>{addedSongs}</color></b> Songs to Playlist <b><color=#CCC>{playlistName.Text}</color></b> (Contains {plist.Count} now)");
  			} catch(Exception ex) {
@@ -690,6 +779,8 @@
  				Plugin.Log.Warn(ex);
  			}
  		}
+diff --git a/UI/Views/SplitViews/Presets.bsml b/UI/Views/SplitViews/Presets.bsml
+index 23e4cbc..52ad009 100644
 --- a/UI/Views/SplitViews/Presets.bsml
 +++ b/UI/Views/SplitViews/Presets.bsml
 @@ -2,7 +2,7 @@
@@ -734,6 +825,8 @@
  			</horizontal>
  		</vertical>
  	</modal>
+diff --git a/UI/Views/SplitViews/Settings.bsml b/UI/Views/SplitViews/Settings.bsml
+index 1664578..eb1d288 100644
 --- a/UI/Views/SplitViews/Settings.bsml
 +++ b/UI/Views/SplitViews/Settings.bsml
 @@ -2,16 +2,16 @@
@@ -759,10 +852,12 @@
  			</horizontal>
  		</vertical>
  	</modal>
+diff --git a/UI/Views/SplitViews/UploadDetails.bsml b/UI/Views/SplitViews/UploadDetails.bsml
+index ddb6266..518cd1d 100644
 --- a/UI/Views/SplitViews/UploadDetails.bsml
 +++ b/UI/Views/SplitViews/UploadDetails.bsml
 @@ -1,29 +1,29 @@
- <modal clickerino-offerino-closerino='true' show-event='ShowModal' hide-event='CloseModal' size-delta-x='90' size-delta-y='75' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
+ ﻿<modal clickerino-offerino-closerino='true' show-event='ShowModal' hide-event='CloseModal' size-delta-x='90' size-delta-y='75' xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance' xsi:schemaLocation='- https://raw.githubusercontent.com/monkeymanboy/BSML-Docs/gh-pages/BSMLSchema.xsd'>
  	<vertical horizontal-fit='Unconstrained' pad='4' pad-top='9'>
  		<horizontal bg='panel-top-gradient' ignore-layout='true' anchor-max-x='.97' anchor-min-x='.03' anchor-min-y='1' anchor-pos-y='-5'>
 -			<text text='BetterSongSearch - Upload Details' align='Center'/>
@@ -797,7 +892,12 @@
 -		<button event-click='CloseModal' text='Close Details'/>
 +		<button event-click='CloseModal' text='关闭详情'/>
  	</vertical>
- </modal>--- /dev/null
+ </modal>
+\ No newline at end of file
+diff --git a/Util/CjkFontFallback.cs b/Util/CjkFontFallback.cs
+new file mode 100644
+index 0000000..d66e85a
+--- /dev/null
 +++ b/Util/CjkFontFallback.cs
 @@ -0,0 +1,115 @@
 +using BeatSaberMarkupLanguage;
@@ -915,9 +1015,11 @@
 +		}
 +	}
 +}
+diff --git a/Util/MultithreadedBeatsaverDownloader.cs b/Util/MultithreadedBeatsaverDownloader.cs
+index 4d502e2..1681553 100644
 --- a/Util/MultithreadedBeatsaverDownloader.cs
 +++ b/Util/MultithreadedBeatsaverDownloader.cs
-@@ -75,8 +75,8 @@
+@@ -75,8 +75,8 @@ namespace BetterSongSearch.Util {
  				resp = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, token);
  				Plugin.Log.Debug(string.Format("[{0}-{1}] Opened connection: {2}", start, start + length, resp.StatusCode));
  
@@ -928,7 +1030,7 @@
  
  				if(resp.StatusCode != HttpStatusCode.OK && resp.StatusCode != HttpStatusCode.PartialContent)
  					throw new Exception($"Unexpected HTTP response: {resp.StatusCode} {resp.ReasonPhrase}");
-@@ -84,7 +84,7 @@
+@@ -84,7 +84,7 @@ namespace BetterSongSearch.Util {
  				int len = (int)(resp.Content.Headers.ContentLength ?? 0);
  
  				if(len == 0)
@@ -937,7 +1039,7 @@
  
  				int end = len + start;
  
-@@ -144,7 +144,7 @@
+@@ -144,7 +144,7 @@ namespace BetterSongSearch.Util {
  						Plugin.Log.Debug(string.Format("[{0}-{1}] Downloaded {2} bytes ({3} left)", start, start + length, pos, end - pos));
  
  						if(pos != end)
@@ -946,7 +1048,7 @@
  					} catch(Exception ex) {
  						cleanup(ex);
  					}
-@@ -188,13 +188,13 @@
+@@ -188,13 +188,13 @@ namespace BetterSongSearch.Util {
  						offs += bytesPerConnection;
  					}
  
@@ -962,6 +1064,59 @@
  				// Now that all connections exist wait for them to finish downloading their chunk
  				await Task.WhenAll(initialDl);
  
+diff --git a/Util/SongTextSanitizer.cs b/Util/SongTextSanitizer.cs
+new file mode 100644
+index 0000000..70eda39
+--- /dev/null
++++ b/Util/SongTextSanitizer.cs
+@@ -0,0 +1,45 @@
++﻿using System.Text;
++
++namespace BetterSongSearch.Util {
++	/// <summary>
++	/// 清理歌曲元数据里的控制字符。
++	/// BeatSaver / SongDetailsCache 的部分歌曲作者名、歌名里会带 \r（甚至 \r\n），
++	/// TextMeshPro 会把 \r 当成回车符导致文字在同一行被覆盖重绘（列表里表现为两首歌名重叠）。
++	/// 这里统一去掉 \r 和其它控制字符，并把换行替换为空格。
++	/// </summary>
++	internal static class SongTextSanitizer {
++		internal static string Clean(string value) {
++			if(string.IsNullOrEmpty(value))
++				return value;
++
++			var sb = new StringBuilder(value.Length);
++			foreach(char c in value) {
++				// 换行/制表符显示为空格
++				if(c == '\r')
++					continue;
++				if(c == '\n' || c == '\t') {
++					sb.Append(' ');
++					continue;
++				}
++
++				// 去掉控制字符、格式字符（零宽空格/方向标记/BOM 等）、
++				// 行分隔符 U+2028 / 段分隔符 U+2029、代理项、非字符
++				var category = char.GetUnicodeCategory(c);
++				if(char.IsControl(c) || char.IsSurrogate(c) || c == '\uFFFE' || c == '\uFFFF')
++					continue;
++				if(category == System.Globalization.UnicodeCategory.Format ||
++				   category == System.Globalization.UnicodeCategory.LineSeparator ||
++				   category == System.Globalization.UnicodeCategory.ParagraphSeparator)
++					continue;
++
++				sb.Append(c);
++			}
++
++			var cleaned = sb.ToString();
++			// 合并连续空格并去掉首尾空白
++			while(cleaned.Contains("  "))
++				cleaned = cleaned.Replace("  ", " ");
++			return cleaned.Trim();
++		}
++	}
++}
+diff --git a/Util/UpdateChecker.cs b/Util/UpdateChecker.cs
+index cd2f85a..59a8f42 100644
 --- a/Util/UpdateChecker.cs
 +++ b/Util/UpdateChecker.cs
 @@ -48,7 +48,7 @@
@@ -973,3 +1128,19 @@
  	//					};
  	//				}
  	//			}
+diff --git a/manifest.json b/manifest.json
+index f02865d..7a98abf 100644
+--- a/manifest.json
++++ b/manifest.json
+@@ -1,9 +1,9 @@
+ ﻿{
+     "id": "BetterSongSearch",
+-    "name": "BetterSongSearch",
++    "name": "更好搜歌",
+     "author": "Kinsi55",
+     "version": "0.8.1",
+-    "description": "Search and download songs with a lot of filtering and sorting options and without frustration!",
++    "description": "带大量筛选与排序选项、告别折磨地搜索和下载歌曲！",
+     "gameVersion": "1.38.0",
+     "dependsOn": {
+         "BSIPA": "^4.3.5",
