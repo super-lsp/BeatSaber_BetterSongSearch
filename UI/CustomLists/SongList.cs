@@ -49,7 +49,7 @@ namespace BetterSongSearch.UI.CustomLists {
 		public CustomSongListTableCell PopulateWithSongData(SongSearchSong song) {
 			var isCurated = (song.detailsSong.uploadFlags & SongDetailsCache.Structs.UploadFlags.Curated) != 0;
 
-			fullFormattedSongName.text = song.fullFormattedSongName.Replace("\n", " ");
+			fullFormattedSongName.text = SongTextSanitizer.Clean(song.fullFormattedSongName);
 			fullFormattedSongName.color = song.CheckIsDownloaded() ? Color.gray : isCurated ? verifiedSongColor : Color.white;
 
 			uploadDateFormatted.text = song.uploadDateFormatted;
@@ -57,7 +57,7 @@ namespace BetterSongSearch.UI.CustomLists {
 			var isVerified = (song.detailsSong.uploadFlags & SongDetailsCache.Structs.UploadFlags.VerifiedUploader) != 0;
 
 			levelAuthorName.color = isVerified ? verifiedUploaderColor : normalUploaderColor;
-			levelAuthorName.text = song.detailsSong.levelAuthorName;
+			levelAuthorName.text = SongTextSanitizer.Clean(song.detailsSong.levelAuthorName);
 			songLengthAndRating.text = song.songLengthAndRating;
 
 

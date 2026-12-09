@@ -72,8 +72,8 @@ namespace BetterSongSearch.UI {
 			//TODO: Mabye disable download button when song is already queued
 			SetIsDownloaded(song.CheckIsDownloaded(), song.CheckIsDownloadable());
 
-			selectedSongAuthor.text = song.detailsSong.songAuthorName;
-			selectedSongName.text = song.detailsSong.songName;
+			selectedSongAuthor.text = SongTextSanitizer.Clean(song.detailsSong.songAuthorName);
+			selectedSongName.text = SongTextSanitizer.Clean(song.detailsSong.songName);
 
 			detailActionsHideUntilSongsAvailable.gameObject.SetActive(true);
 

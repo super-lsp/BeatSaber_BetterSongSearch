@@ -3,6 +3,7 @@ using BeatSaberMarkupLanguage.Attributes;
 using HMUI;
 using System.Reflection;
 using TMPro;
+using BetterSongSearch.Util;
 using UnityEngine;
 using static BetterSongSearch.UI.DownloadHistoryView;
 using static BetterSongSearch.UI.DownloadHistoryView.DownloadHistoryEntry;
@@ -37,7 +38,7 @@ namespace BetterSongSearch.UI.CustomLists {
 		DownloadHistoryEntry entry = null;
 
 		public CustomDownloadListTableCell PopulateWithSongData(DownloadHistoryEntry entry) {
-			songName.text = entry.songName;
+			songName.text = SongTextSanitizer.Clean(entry.songName);
 			levelAuthorName.text = entry.levelAuthorName;
 			statusLabel.text = entry.statusMessage;
 			this.entry = entry;
