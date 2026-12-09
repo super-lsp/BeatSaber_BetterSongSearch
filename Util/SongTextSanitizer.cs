@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 
 namespace BetterSongSearch.Util {
 	/// <summary>
@@ -14,18 +14,32 @@ namespace BetterSongSearch.Util {
 
 			var sb = new StringBuilder(value.Length);
 			foreach(char c in value) {
+				// 换行/制表符显示为空格
 				if(c == '\r')
 					continue;
 				if(c == '\n' || c == '\t') {
 					sb.Append(' ');
 					continue;
 				}
-				if(char.IsControl(c))
+
+				// 去掉控制字符、格式字符（零宽空格/方向标记/BOM 等）、
+				// 行分隔符 U+2028 / 段分隔符 U+2029、代理项、非字符
+				var category = char.GetUnicodeCategory(c);
+				if(char.IsControl(c) || char.IsSurrogate(c) || c == '\uFFFE' || c == '\uFFFF')
 					continue;
+				if(category == System.Globalization.UnicodeCategory.Format ||
+				   category == System.Globalization.UnicodeCategory.LineSeparator ||
+				   category == System.Globalization.UnicodeCategory.ParagraphSeparator)
+					continue;
+
 				sb.Append(c);
 			}
 
-			return sb.ToString().Trim();
+			var cleaned = sb.ToString();
+			// 合并连续空格并去掉首尾空白
+			while(cleaned.Contains("  "))
+				cleaned = cleaned.Replace("  ", " ");
+			return cleaned.Trim();
 		}
 	}
 }
