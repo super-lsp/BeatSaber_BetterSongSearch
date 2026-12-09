@@ -11,7 +11,7 @@
 
 ## 安装
 
-#### 汉化版下载见 [本仓库 Releases](https://github.com/super-lsp/BeatSaber_BetterSongSearch/releases)，把文件拖进对应目录即可
+#### 汉化版下载见 [本仓库 Releases](https://github.com/super-lsp/BeatSaber_BetterSongSearch_CN/releases)，把文件拖进对应目录即可
 
 ### 依赖
 
